@@ -26,7 +26,7 @@ public:
 
 
 
-    Car* RemoveRandomCar() {   
+    Car* RemoveRandomCar(int t) {   
         int r = rand() % 101;
         int c = counter();
         if (c == 0) return;
@@ -36,6 +36,8 @@ public:
         int randCar = rand() % c+1;
             if (c == 1|| randCar==1) {
                 Car* carToBeRemoved = current->getItem();
+                //carToBeRemoved->setAppointmentTime(rand() % (INT16_MAX - t + 1) + t);
+                //carToBeRemoved->setArrivalTime(rand() % (INT16_MAX - t + 1) + t)
                 head = current->getNext();
                 delete current;
                 return carToBeRemoved;
