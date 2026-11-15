@@ -4,7 +4,7 @@
 
 // This file contains some global constants and definitions to be used in the project.
 
-enum Baytype 
+enum Stype 
 {
 	WASHING,
 	MECH,
@@ -21,9 +21,16 @@ enum Status {
 	SERV,
 	CNCL,
 	FNSH,
+};
+
+enum Avail {
 	FREE,
 	BUSY,
 };
 
+enum SequenceType {
+	SS,
+	FS,
+};
 
 #endif
