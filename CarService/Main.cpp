@@ -3,18 +3,20 @@
 
 #include "UI.h"
 #include "Center.h"
-using namespace std;
+#include "Car.h"
 #include <iostream>
+using namespace std;
+
 int main() {
     UI ui;
     ui.readMode();                                 // Interactive or Silent
-    string inputFile = ui.readInputFileName();
-    string outputFile = ui.readOutputFileName();
+    //string inputFile = ui.readInputFileName();
+    //string outputFile = ui.readOutputFileName();
     Center center;
-
+    
     if (!ui.isInteractive()) ui.printSilentStart();
 
-  
+    center.Test(ui);
     if (!ui.isInteractive()) ui.printSilentEnd();
     return 0;
 }

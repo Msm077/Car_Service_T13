@@ -1,5 +1,6 @@
 #include "UI.h"
 #include<iostream>
+#include<string>
 using namespace std;
 
 UI::UI() : mode(Mode::INTERACTIVE), inputFileName(""), outputFileName("") {}
@@ -94,7 +95,11 @@ void UI::printSilentEnd() const {
 
 // waiting for  key
 
-// Waits until the user presses Enter (anything typed before it is thrown away).
-void UI::waitForKey() const {
-    skipRestOfLine();
+//void UI::waitForKey() const {
+  //  skipRestOfLine();
+//}
+void UI::waitForKey() {                 // remove 'const' here and in UI.h
+    string line;
+    getline(cin, line);
+    if (!line.empty() && (line[0] == 'r' || line[0] == 'R')) runToEnd = true;
 }

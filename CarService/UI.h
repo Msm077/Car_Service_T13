@@ -23,6 +23,7 @@ private:
     Mode mode;
     string inputFileName;
     string outputFileName;
+    bool runToEnd = false;
 
     // ---------- helpers ----------
     static void skipRestOfLine();
@@ -111,7 +112,7 @@ public:
     void printSilentEnd() const;
 
     // Waits for the user to press Enter.
-    void waitForKey() const;
+    void waitForKey();
 
     /**
      * Prints the whole output screen for one timestep (interactive mode only;
@@ -128,9 +129,9 @@ public:
         FreeDiagL& freeDiag, DiagL& diag,
         WaitMBL& waitMB, WaitEBL& waitEB, WaitWBL& waitWB,
         FreeMBL& freeMB, FreeEBL& freeEB, FreeWBL& freeWB,
-        ServL& serv, CnclL& cncl, FnshL& fnsh) const
+        ServL& serv, CnclL& cncl, FnshL& fnsh)
     {
-        if (mode != Mode::INTERACTIVE) return;
+        if (mode != Mode::INTERACTIVE || runToEnd) return;
 
         const int maxIdleToPrint = 15;   // spec: only the first 15 IDLE cars
 
@@ -188,9 +189,12 @@ public:
         printLine("DONE:", fnsh);
         cout << '\n';
 
-        cout << "PRESS enter KEY TO MOVE TO NEXT STEP !" << endl;
-        waitForKey();
+
+        cout << "PRESS enter KEY TO MOVE TO NEXT STEP ,or r THEN enter TO RUN TO THE END" << endl;
+        //waitForKey();
     }
+    bool isRunningToEnd() const { return runToEnd; }
+    void resetRunToEnd() { runToEnd = false; }
 };
 
 #endif // UI_H
