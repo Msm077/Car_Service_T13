@@ -15,7 +15,7 @@ class Center
 	LATE_list<Car*> LATE_LIST;
 	ERLY_List<Car*> ERLY_LIST;
 	LinkedQueue<Car*> REDY_LIST;
-	LinkedQueue<Car*> FREE_DU_LIST;
+	LinkedQueue<Bays*> FREE_DU_LIST;
 	priQueue<Car*> DIAG_CARS;
 	Wait<Car*> MECH_W_LIST;
 	Wait<Car*> ELECTRIC_W_LIST;

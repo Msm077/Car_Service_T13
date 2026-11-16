@@ -9,26 +9,23 @@ public:
     void insertCar(Car* c) {
         int newVT = c->getArrivalTime();
         Node<Car*>* newCar = new Node<Car*>(c);
-        if (frontPtr == NULL) {
+        if (frontPtr == nullptr) {
             frontPtr = newCar;
             backPtr = newCar;
+            return;
         }
         if (frontPtr->getItem()->getArrivalTime() > c->getArrivalTime()){
-            Node<Car*>* temp = frontPtr;
+            newCar->setNext(frontPtr);  
             frontPtr = newCar;
-            newCar->setNext(temp);
+            return;
         }
         Node<Car*>* current = frontPtr;
-        while (current ->getNext() != NULL) {
-            if (current->getNext()->getItem()->getArrivalTime() > c->getArrivalTime()) {
-                newCar->setNext(current->getNext());
-                current->setNext(newCar);
-            }
+        while (current ->getNext() != nullptr && current->getNext()->getItem()->getArrivalTime() > c->getArrivalTime()) {
             current = current->getNext();
         }
-            current->setNext(newCar); 
-            backPtr = newCar; 
-                return;
+        newCar->setNext(current->getNext());
+        current->setNext(newCar);
+        if (newCar->getNext() == nullptr) backPtr = newCar;
     }
 };
 
