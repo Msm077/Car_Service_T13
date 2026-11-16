@@ -16,7 +16,7 @@ public:
 		name = n;
 		if (cap <= 0) { capacity = 1; }
 		else { capacity = cap; }
-		type = this->type;
-		stat = this->stat;
+		this->type = type;
+		this->stat = stat;
 	}
 };

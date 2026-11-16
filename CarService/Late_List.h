@@ -6,21 +6,21 @@
 
 template<class T>
 class LATE_list :
-    public priQueue <Car*>
+    public LinkedQueue <Car*>
 {
     int Pcncl;
 public:
     void setPcncl(int c) {
-        Presc = c % 100;
+        Pcncl = c % 100;
     }
     int getPcncl(){
-        return Presc;
+        return Pcncl;
     }
 
 
     int counter() {
         int c = 0;
-        priNode<Car*>* current = head;
+        Node<Car*>* current = head;
         while (current != NULL) {
             c++;
             current = current->getNext();
@@ -35,11 +35,11 @@ public:
         int c = counter();
         if (c == 0) return nullptr;
         if (r > Pcncl) return nullptr;
-        priNode<Car*>* current = head;
+        Node<Car*>* current = head;
         int randCar = rand() % c + 1;
         if (c == 1) {
             Car* carToBeRemoved = current->getItem();
-            head = nullptr
+            head = nullptr;
             delete current;
             return carToBeRemoved;
         }

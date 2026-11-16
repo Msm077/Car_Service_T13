@@ -29,31 +29,32 @@ public:
 
 
     Car* RemoveRandomCar(int t) {   
+        int zDummy = 0;
         int r = rand() % 101;
         int c = counter();
         if (c == 0) return nullptr;
         if (r > Presc) return nullptr;
         priNode<Car*>* current = head;
+        int randCar = rand() % c+1;
 
         if (c == 1) {
-            Car* carToBeRemoved = current->getItem();
-            head = nullptr
-                delete current;
+            Car* carToBeRemoved = current->getItem(zDummy);
+            head = nullptr;
+            delete current;
             return carToBeRemoved;
         }
         if (randCar == 1) {
-            Car* carToBeRemoved = current->getItem();
+            Car* carToBeRemoved = current->getItem(zDummy);
             head = current->getNext();
             delete current;
             return carToBeRemoved;
         }
-        int randCar = rand() % c+1;
         int i = 2;
         while (!randCar = i) {
             i++;
             current = current->getNext();
         }
-        Car* carToBeRemoved = current->getItem();
+        Car* carToBeRemoved = current->getItem(zDummy);
         carToBeRemoved->setAppointmentTime(rand() % ((carToBeRemoved->getAppointmentTime() + 50) - carToBeRemoved->getAppointmentTime() + 1) + carToBeRemoved->getAppointmentTime());
         carToBeRemoved->setArrivalTime(rand() % ((t + 50) - t + 1) + t);
         head = current->getNext();
