@@ -59,3 +59,4 @@ public:
 
 };
 
+ostream& operator<<(ostream& os, const Car* car);

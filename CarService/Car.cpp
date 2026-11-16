@@ -2,7 +2,8 @@
 
 
 Car::Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDuration,
-    const Service* services, int serviceCount, SequenceType sequenceType)
+    const Service* services, int serviceCount, SequenceType sequenceType,
+    Bays* AssignedBay, Service* currentService, int finishTime)
     : Car_ID(Car_ID),
     appointmentTime(appointmentTime),
     arrivalTime(arrivalTime),
@@ -10,13 +11,16 @@ Car::Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDurat
     requiredServices(nullptr),
     serviceCount(serviceCount),
     sequenceType(sequenceType),
-    status(Status::IDLE)                  // every car starts as not-yet-arrived
+    status(Status::IDLE),                 // every car starts as not-yet-arrived
+    AssignedBay(AssignedBay),
+    currentService(currentService),
+    finishTime(finishTime)
 {
     if (diagnosisDuration < 0) {
-        cout << "Diagnosis duration cannot be negative"<< endl;
+        cout << "Diagnosis duration cannot be negative" << endl;
     }
     if (serviceCount < 0 || (serviceCount > 0 && services == nullptr)) {
-        cout <<"Invalid services array"<< endl;
+        cout << "Invalid services array" << endl;
     }
     if (serviceCount > 0) {
         requiredServices = new Service[serviceCount];
@@ -35,7 +39,10 @@ Car::Car(const Car& other)
     requiredServices(nullptr),
     serviceCount(other.serviceCount),
     sequenceType(other.sequenceType),
-    status(other.status)
+    status(other.status),
+    AssignedBay(other.AssignedBay),
+    currentService(other.currentService),
+    finishTime(other.finishTime)
 {
     if (serviceCount > 0) {
         requiredServices = new Service[serviceCount];
@@ -67,15 +74,17 @@ Car& Car::operator=(const Car& other) {
     serviceCount = other.serviceCount;
     sequenceType = other.sequenceType;
     status = other.status;
+    AssignedBay = other.AssignedBay;
+    currentService = other.currentService;
+    finishTime = other.finishTime;
     return *this;
 }
-
 
 Car::~Car() {
     delete[] requiredServices;
 }
 
-inline ostream& operator<<(ostream& os, const Car* car) {
+ostream& operator<<(ostream& os, const Car* car) {
     if (car == nullptr) return os << "[null]";
 
     const string id = car->getCar_ID();
@@ -100,6 +109,5 @@ inline ostream& operator<<(ostream& os, const Car* car) {
         os << ", " << car->getArrivalTime() << ", " << car->getAppointmentTime();
         break;
     }
-    return;
     return os << "]";
 }
