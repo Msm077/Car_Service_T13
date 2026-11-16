@@ -8,6 +8,8 @@
 #include "ArrayStack.h"
 #include "Bays.h"
 #include "UI.h"
+#include <iostream>
+#include <string>
 class Center
 {
 
@@ -29,6 +31,17 @@ class Center
 
 
 public:
+	Center(int nDiag = 3, int nMech = 4, int nElec = 4, int nWash = 2, int washCap = 3) {
+		for (int i = 1; i <= nDiag; i++)
+			FREE_DU_LIST.enqueue(new Bays("D" + to_string(i), DIAGNOSIS));
+		for (int i = 1; i <= nMech; i++)
+			MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
+		for (int i = 1; i <= nElec; i++)
+			ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
+		for (int i = 1; i <= nWash; i++)
+			WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
+	}
+
 	void Update() {
 
 	}
@@ -44,6 +57,14 @@ public:
 			INSERV_CARS, CNCL_LIST, FNSH_LIST);
 	}
 
+	
+	~Center() {
+		Bays* b;
+		while (FREE_DU_LIST.dequeue(b)) delete b;
+		while (MECH_F_LIST.dequeue(b)) delete b;
+		while (ELECTRIC_F_LIST.dequeue(b)) delete b;
+		while (WASH_F_LIST.dequeue(b)) delete b;
+	}
 };
 
 
