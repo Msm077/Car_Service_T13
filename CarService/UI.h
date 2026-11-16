@@ -191,7 +191,7 @@ public:
 
 
         cout << "PRESS enter KEY TO MOVE TO NEXT STEP ,or r THEN enter TO RUN TO THE END" << endl;
-        //waitForKey();
+        waitForKey();
     }
     bool isRunningToEnd() const { return runToEnd; }
     void resetRunToEnd() { runToEnd = false; }
