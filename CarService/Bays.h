@@ -8,7 +8,7 @@ class Bays
 	string name;
 	int capacity;
 	Stype type;
-	Availability stat;
+	Availability stat = FREE;
 	int count =0;
 
 public:
@@ -17,21 +17,27 @@ public:
 		name = n;
 		if (cap > 1 && type == WASHING) { 
 			capacity = cap;
-			stat = FREE;
-			
 		}
-		else { capacity = 1;
-		
-			this->type = type;
-			this->stat = BUSY;
-		}
-		count++;
+		this->type = type;
 	}
-	void moreCar() {
-		if (count < capacity)
-			count++;
-		else
+	void addCar() {
+			count++; 
+		if (count == capacity)
+		{
 			stat = BUSY;
+		}
+	}
+	void removeCar() {
+		if (count > 0) {
+			count--;
+			stat = FREE;
+		}
+	}
+	int getCount() {
+		return count;
+	}
+	Stype getType() {
+		return type;
 	}
 	string getName() const { return name; }
 

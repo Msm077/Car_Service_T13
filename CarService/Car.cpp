@@ -75,7 +75,7 @@ Car::~Car() {
     delete[] requiredServices;
 }
 
- inline ostream & operator<<(ostream & os, const Car * car) {
+inline ostream& operator<<(ostream& os, const Car* car) {
     if (car == nullptr) return os << "[null]";
 
     const string id = car->getCar_ID();
@@ -101,3 +101,5 @@ Car::~Car() {
         break;
     }
     return;
+    return os << "]";
+}
