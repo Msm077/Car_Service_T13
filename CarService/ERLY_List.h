@@ -50,14 +50,14 @@ public:
             return carToBeRemoved;
         }
         int i = 2;
-        while (!randCar = i) {
+        while (!(randCar == i)) {
             i++;
             current = current->getNext();
         }
-        Car* carToBeRemoved = current->getItem(zDummy);
+        Car* carToBeRemoved = current->getNext()->getItem(zDummy);
         carToBeRemoved->setAppointmentTime(rand() % ((carToBeRemoved->getAppointmentTime() + 50) - carToBeRemoved->getAppointmentTime() + 1) + carToBeRemoved->getAppointmentTime());
         carToBeRemoved->setArrivalTime(rand() % ((t + 50) - t + 1) + t);
-        Node<Car*>* temp = current->getNext();
+        priNode<Car*>* temp = current->getNext();
         current->setNext(temp->getNext());
         delete temp;
         return carToBeRemoved;

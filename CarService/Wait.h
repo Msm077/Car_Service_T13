@@ -12,8 +12,8 @@ public:
 		Node<Car*>* current = frontPtr;
 		while (current) {
 			sT = sT + current->getItem()->getCurrentService()->getDuration();
-		}
 		current = current->getNext();
+		}
 
 	}
 };

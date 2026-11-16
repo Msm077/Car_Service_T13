@@ -52,13 +52,14 @@ public:
         }
         
         int i = 2;
-        while (!randCar = i) {
+        while (!(randCar == i)) {
             i++;
             current = current->getNext();
         } 
         Car* carToBeRemoved = current->getNext()->getItem();
         Node<Car*>* temp = current->getNext();
         current->setNext(temp->getNext());
+        if (!current->getNext()) { backPtr = current; }
         delete temp;
         return carToBeRemoved;
     }

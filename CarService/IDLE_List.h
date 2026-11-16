@@ -11,6 +11,7 @@ public:
         Node<Car*>* newCar = new Node<Car*>(c);
         if (frontPtr == NULL) {
             frontPtr = newCar;
+            backPtr = newCar;
         }
         if (frontPtr->getItem()->getArrivalTime() > c->getArrivalTime()){
             Node<Car*>* temp = frontPtr;
@@ -22,11 +23,13 @@ public:
             if (current->getNext()->getItem()->getArrivalTime() > c->getArrivalTime()) {
                 newCar->setNext(current->getNext());
                 current->setNext(newCar);
-                if (!newCar->getNext()) { backPtr = newCar; }
-                return;
             }
+
+            
             current = current->getNext();
         }
+            if (!newCar->getNext()) { current->setNext(newCar); backPtr = newCar; }
+                return;
     }
 };
 
