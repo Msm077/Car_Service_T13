@@ -13,6 +13,7 @@ private:
     int arrivalTime;            // VT
     int diagnosisDuration;      // DD
     int finishTime;
+    Bays* AssignedBay;
     Service* currentService;  // dynamically allocated array of services
     int serviceCount;           // how many services are in the array
     SequenceType sequenceType;
@@ -29,6 +30,7 @@ public:
     int getAppointmentTime() const { return appointmentTime; }
     int getArrivalTime() const { return arrivalTime; }
     int getfinishTime() const { return finishTime; }
+    Bays* getAB() const { return AssignedBay; }
     int getDiagnosisDuration() const { return diagnosisDuration; }
     SequenceType getSequenceType() const { return sequenceType; }
     Status getStatus() const { return status; }
@@ -42,6 +44,7 @@ public:
     void setAppointmentTime(int newPT) { appointmentTime = newPT; }
     void setArrivalTime(int newVT) { arrivalTime = newVT; }
     void setFinishTime(int newVT) { finishTime = newVT; }
+    void setAB(Bays* s) { AssignedBay = s; }
     void setDiagnosisDuration(int newDD) { diagnosisDuration = newDD; }
     void setSequenceType(SequenceType newType) { sequenceType = newType; }
     void setCurrentService(Service* s) { currentService = s; }

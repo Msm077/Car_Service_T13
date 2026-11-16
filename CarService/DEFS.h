@@ -23,7 +23,7 @@ enum Status {
 	FNSH,
 };
 
-enum Avail {
+enum Availability {
 	FREE,
 	BUSY,
 };
