@@ -14,8 +14,8 @@ public:
 	
 	Bays(string n, Stype type, Status stat, int cap = 1) {
 		name = n;
-		if (cap <= 0) { capacity = 1; }
-		else { capacity = cap; }
+		if (cap > 1 && type == WASHING) { capacity = cap; }
+		else { capacity = 1; }
 		this->type = type;
 		this->stat = stat;
 	}

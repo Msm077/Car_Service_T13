@@ -57,8 +57,9 @@ public:
         Car* carToBeRemoved = current->getItem(zDummy);
         carToBeRemoved->setAppointmentTime(rand() % ((carToBeRemoved->getAppointmentTime() + 50) - carToBeRemoved->getAppointmentTime() + 1) + carToBeRemoved->getAppointmentTime());
         carToBeRemoved->setArrivalTime(rand() % ((t + 50) - t + 1) + t);
-        head = current->getNext();
-        delete current;
+        Node<Car*>* temp = current->getNext();
+        current->setNext(temp->getNext());
+        delete temp;
         return carToBeRemoved;
 
         

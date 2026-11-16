@@ -20,7 +20,7 @@ public:
 
     int counter() {
         int c = 0;
-        Node<Car*>* current = head;
+        Node<Car*>* current = frontPtr;
         while (current != NULL) {
             c++;
             current = current->getNext();
@@ -35,17 +35,18 @@ public:
         int c = counter();
         if (c == 0) return nullptr;
         if (r > Pcncl) return nullptr;
-        Node<Car*>* current = head;
+        Node<Car*>* current = frontPtr;
         int randCar = rand() % c + 1;
         if (c == 1) {
             Car* carToBeRemoved = current->getItem();
-            head = nullptr;
+            frontPtr = nullptr;
+            backPtr = nullptr;
             delete current;
             return carToBeRemoved;
         }
         if (randCar == 1) {
             Car* carToBeRemoved = current->getItem();
-            head = current->getNext();
+            frontPtr = current->getNext();
             delete current;
             return carToBeRemoved;
         }
