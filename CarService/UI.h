@@ -1,138 +1,196 @@
-#pragma once
+#ifndef UI_H
+#define UI_H
 
 #include <iostream>
-#include <string>
 using namespace std;
- 
+#include "LinkedQueue.h" 
+#include "priQueue.h"
+#include "ArrayStack.h"
+
 /**
  * UI class: reads input from the user and prints to the console.
  * It does NOT read or write the input/output files, it only asks for their names.
  *
- * any   list passed to printTimestep() must be with the two allowed additions: 
- - int  GetCount() const 
- - void print(int maxItems = -1) const   -> prints the items only (no header,
- *        no count, no newline); -1 means all items. The IDLE list is printed
-         with maxItems = 15.
- * The per-item format (e.g. "[C43, 90, 82]") comes from your operator<< for Car*.
- */class UI {
- public:
-     enum class Mode { INTERACTIVE, SILENT };
+ * Printing a list: the UI goes through the list using only its public functions
+ * (dequeue/enqueue, pop/push) and puts every item back in the same order,
+ * Items are printed with operator<< (see CarPrint.h).
+ */
+class UI {
+public:
+    enum class Mode { INTERACTIVE, SILENT };
 
- private:
-     Mode mode;
-     string inputFileName;
-     string outputFileName;
+private:
+    Mode mode;
+    string inputFileName;
+    string outputFileName;
 
-     // helper
-     static void skipRestOfLine();
-     static string readWord(const string& prompt);
-     static void printHeader(const string& title, char fill);
+    // ---------- helpers ----------
+    static void skipRestOfLine();
+    static string readWord(const string& prompt);
+    static void printHeader(const string& title, char fill);
 
-     // Prints "<count> <label> " then the list's items, then a newline.
-     template <class L>
-     static void printLine(const string& label, L& list) {
-         cout << list.GetCount() << ' ' << label << ' ';
-         list.print();
-         cout << '\n';
-     }
+    // going through a list with its public functions
+    // Each walkItems(): visits ALL items, prints the first maxItems of them
+    // (-1 = all, 0 = none), puts everything back in the same order, and
+    // returns how many items the list has.
 
- public:
-     UI();
+    // Queues (IDLE, LATE, REDY, waiting lists, free bays, ...).
+    // Items must be unique (they are: each car/bay pointer is in one list only).
+    template <class T>
+    static int walkItems(LinkedQueue<T>& q, int maxItems) {
+        int count = 0;
+        T first;
+        if (!q.peek(first)) return 0;
+        T front = first;
+        do {
+            T item;
+            q.dequeue(item);
+            if (maxItems < 0 || count < maxItems) cout << item << ' ';
+            q.enqueue(item);
+            count++;
+            q.peek(front);
+        } while (!(front == first));
+        return count;
+    }
 
-     // reading from the user
-     Mode readMode();                    // asks for Interactive / Silent
-     string readInputFileName();    // asks for the input file name
-     string readOutputFileName();   // asks for the output file name
+    // Priority queues (ERLY, DIAG, IN-SERVICE, ...): highest priority first.
+    template <class T>
+    static int walkItems(priQueue<T>& q, int maxItems) {
+        priQueue<T> temp;
+        T item;
+        int pri = 0;
+        int count = 0;
+        while (q.dequeue(item, pri)) {
+            if (maxItems < 0 || count < maxItems) cout << item << ' ';
+            temp.enqueue(item, pri);
+            count++;
+        }
+        while (temp.dequeue(item, pri)) q.enqueue(item, pri);
+        return count;
+    }
 
-     // getters
-     Mode getMode() const;
-     bool isInteractive() const;
-     const string& getInputFileName() const;
-     const string& getOutputFileName() const;
+    // Stacks (CNCL, FNSH): prints from the top, so the latest time comes first.
+    template <class T>
+    static int walkItems(ArrayStack<T>& s, int maxItems) {
+        ArrayStack<T> temp;
+        T item;
+        int count = 0;
+        while (s.pop(item)) {
+            if (maxItems < 0 || count < maxItems) cout << item << ' ';
+            temp.push(item);
+            count++;
+        }
+        while (temp.pop(item)) s.push(item);
+        return count;
+    }
 
-     //silent mode messages
-     void printSilentStart() const;
-     void printSilentEnd() const;
+    // Prints "<count> <label> " then the list's items, then a newline.
+    template <class L>
+    static void printLine(const string& label, L& list) {
+        cout << walkItems(list, 0) << ' ' << label << ' ';   // count only
+        walkItems(list, -1);                                      // print all items
+        cout << '\n';
+    }
 
-     // Waits for a key press (any key on Windows, Enter on other systems).
-     void waitForKey() const;
+public:
+    UI();
 
-     /*
-   Prints the whole outputs screen for one timestep (interactive mode only;
-       does nothing in silent mode) and then waits for a key press.
-       Takes the lists by reference; if you hold pointers, pass *ptr.
-      */
-     template <class IdleL, class ErlyL, class LateL, class RedyL,
-         class FreeDiagL, class DiagL,
-         class WaitMBL, class WaitEBL, class WaitWBL,
-         class FreeMBL, class FreeEBL, class FreeWBL,
-         class ServL, class CnclL, class FnshL>
-     void printTimestep(int timestep,
-         IdleL& idle, ErlyL& erly, LateL& late, RedyL& redy,
-         FreeDiagL& freeDiag, DiagL& diag,
-         WaitMBL& waitMB, WaitEBL& waitEB, WaitWBL& waitWB,
-         FreeMBL& freeMB, FreeEBL& freeEB, FreeWBL& freeWB,
-         ServL& serv, CnclL& cncl, FnshL& fnsh) const
-     {
-         if (mode != Mode::INTERACTIVE) return;
+    // ---------- reading from the user ----------
+    Mode readMode();                    // asks for Interactive / Silent
+    string readInputFileName();    // asks for the input file name
+    string readOutputFileName();   // asks for the output file name
 
-         const int maxIdleToPrint = 15;   // spec: only the first 15 IDLE cars
+    // ---------- getters ----------
+    Mode getMode() const;
+    bool isInteractive() const;
+    const string& getInputFileName() const;
+    const string& getOutputFileName() const;
 
-         cout << "Current Timestep:" << timestep << '\n';
+    // ---------- silent mode messages ----------
+    void printSilentStart() const;
+    void printSilentEnd() const;
 
-         // IDLE
-         printHeader("IDLE Cars [CarID, VT, PT]", '=');
-         cout << idle.GetCount() << " cars: ";
-         idle.print(maxIdleToPrint);
-         cout << "\n\n";
+    // Waits for the user to press Enter.
+    void waitForKey() const;
 
-         // ERLY & LATE & REDY
-         printHeader("ERLY & LATE & REDY Cars [CarID, VT, PT]", '=');
-         printLine("ERLY:", erly);
-         printLine("LATE:", late);
-         printLine("REDY:", redy);
-         cout << '\n';
+    /**
+     * Prints the whole output screen for one timestep (interactive mode only;
+     * does nothing in silent mode) and then waits for Enter.
+     * Takes the lists by reference.
+     */
+    template <class IdleL, class ErlyL, class LateL, class RedyL,
+        class FreeDiagL, class DiagL,
+        class WaitMBL, class WaitEBL, class WaitWBL,
+        class FreeMBL, class FreeEBL, class FreeWBL,
+        class ServL, class CnclL, class FnshL>
+    void printTimestep(int timestep,
+        IdleL& idle, ErlyL& erly, LateL& late, RedyL& redy,
+        FreeDiagL& freeDiag, DiagL& diag,
+        WaitMBL& waitMB, WaitEBL& waitEB, WaitWBL& waitWB,
+        FreeMBL& freeMB, FreeEBL& freeEB, FreeWBL& freeWB,
+        ServL& serv, CnclL& cncl, FnshL& fnsh) const
+    {
+        if (mode != Mode::INTERACTIVE) return;
 
-         // Free diagnosis bays
-         printHeader("Free Diagnosis Bays IDs", '-');
-         printLine("Diag Bays:", freeDiag);
-         cout << '\n';
+        const int maxIdleToPrint = 15;   // spec: only the first 15 IDLE cars
 
-         // DIAG
-         printHeader("DIAG Cars [CarID, Diag Bay ID]", '=');
-         printLine("Cars in Diag:", diag);
-         cout << '\n';
+        cout << "Current Timestep:" << timestep << '\n';
 
-         // Waiting for service (MB, EB, WB)
-         printHeader("Cars waiting for Service [CarID, next Serv Time]", '=');
-         printLine("MB cars waiting:", waitMB);
-         printLine("EB cars waiting:", waitEB);
-         printLine("WB cars waiting:", waitWB);
-         cout << '\n';
+        // IDLE
+        printHeader("IDLE Cars [CarID, VT, PT]", '=');
+        cout << walkItems(idle, 0) << " cars: ";             // count only
+        walkItems(idle, maxIdleToPrint);                          // first 15 only
+        cout << "\n\n";
 
-         // Free service bays (WB prints ID & remaining capacity from its own print())
-         printHeader("Free Bays IDs", '-');
-         printLine("MB free:", freeMB);
-         printLine("EB free:", freeEB);
-         printLine("WB free:", freeWB);
-         cout << '\n';
+        // ERLY & LATE & REDY
+        printHeader("ERLY & LATE & REDY Cars [CarID, VT, PT]", '=');
+        printLine("ERLY:", erly);
+        printLine("LATE:", late);
+        printLine("REDY:", redy);
+        cout << '\n';
 
-         // In service
-         printHeader("In-Service Cars [CarID, Bay ID]", '=');
-         printLine("Cars in Serv:", serv);
-         cout << '\n';
+        // Free diagnosis bays
+        printHeader("Free Diagnosis Bays IDs", '-');
+        printLine("Diag Bays:", freeDiag);
+        cout << '\n';
 
-         // CNCL (the list itself must be in descending order of cancel time)
-         printHeader("CNCL Cars [CarID, CancelTime]", '=');
-         printLine("cancelled:", cncl);
-         cout << '\n';
+        // DIAG
+        printHeader("DIAG Cars [CarID, Diag Bay ID]", '=');
+        printLine("Cars in Diag:", diag);
+        cout << '\n';
 
-         // FNSH (the list itself must be in descending order of finish time)
-         printHeader("FNSH Cars [CarID, FinishTime]", '=');
-         printLine("DONE:", fnsh);
-         cout << '\n';
+        // Waiting for service (MB, EB, WB)
+        printHeader("Cars waiting for Service [CarID, next Serv Time]", '=');
+        printLine("MB cars waiting:", waitMB);
+        printLine("EB cars waiting:", waitEB);
+        printLine("WB cars waiting:", waitWB);
+        cout << '\n';
 
-         cout << "PRESS enter KEY TO MOVE TO NEXT STEP !" << endl;
-         waitForKey();
-     }
- };
+        // Free service bays
+        printHeader("Free Bays IDs", '-');
+        printLine("MB free:", freeMB);
+        printLine("EB free:", freeEB);
+        printLine("WB free:", freeWB);
+        cout << '\n';
+
+        // In service
+        printHeader("In-Service Cars [CarID, Bay ID]", '=');
+        printLine("Cars in Serv:", serv);
+        cout << '\n';
+
+        // CNCL (a stack: latest cancel time is on top, so it prints first)
+        printHeader("CNCL Cars [CarID, CancelTime]", '=');
+        printLine("cancelled:", cncl);
+        cout << '\n';
+
+        // FNSH (a stack: latest finish time is on top, so it prints first)
+        printHeader("FNSH Cars [CarID, FinishTime]", '=');
+        printLine("DONE:", fnsh);
+        cout << '\n';
+
+        cout << "PRESS enter KEY TO MOVE TO NEXT STEP !" << endl;
+        waitForKey();
+    }
+};
+
+#endif // UI_H
