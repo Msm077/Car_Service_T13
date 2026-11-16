@@ -139,7 +139,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Main (1).cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="UI.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ArrayStack.h" />
@@ -157,6 +159,7 @@
     <ClInclude Include="QueueADT.h" />
     <ClInclude Include="Service.h" />
     <ClInclude Include="StackADT.h" />
+    <ClInclude Include="UI.h" />
     <ClInclude Include="Wait.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
