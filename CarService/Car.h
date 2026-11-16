@@ -24,7 +24,11 @@ private:
 
 public:
 
-
+    Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDuration,
+        const Service* services, int serviceCount, SequenceType sequenceType, Bays* AssignedBay, Service* currentService, int finishTime);
+    Car(const Car& other);
+    Car& operator=(const Car& other);
+    ~Car();
 
     // ---------- Getters ----------
     string getCar_ID() const { return Car_ID; }

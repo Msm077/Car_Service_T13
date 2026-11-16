@@ -9,6 +9,7 @@ enum Stype
 	WASHING,
 	MECH,
 	ELECTRICAL,
+	DIAG,
 };
 
 enum Status {

@@ -39,7 +39,7 @@ public:
         int zDummy = 0;
         if (c == 1 || randCar == 1) {
             carToBeRemoved = current->getItem(zDummy);
-            head = current->getNext()
+            head = current->getNext();
             delete current;
         }
         else {
