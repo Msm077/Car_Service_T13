@@ -8,12 +8,12 @@ class Bays
 
 	string name;
 	int capacity;
-	Baytype type;
+	Stype type;
 	Status stat;
 
 public:
-	Bays();
-	~Bays();
+	
+	
 };
 
 Bays::Bays()

@@ -148,6 +148,7 @@
     <ClInclude Include="DEFS.h" />
     <ClInclude Include="ERLY_List.h" />
     <ClInclude Include="IDLE_List.h" />
+    <ClInclude Include="Late_List.h" />
     <ClInclude Include="LinkedQueue.h" />
     <ClInclude Include="Node.h" />
     <ClInclude Include="priNode.h" />
