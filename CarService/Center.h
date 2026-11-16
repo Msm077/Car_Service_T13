@@ -31,15 +31,11 @@ public:
 	void Update() {
 
 	}
+	void Test() {
 
+
+	}
 
 };
 
-Center::Center()
-{
-}
-
-Center::~Center()
-{
-}
 
