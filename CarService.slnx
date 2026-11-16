@@ -1,7 +1,0 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="CarService/CarService.vcxproj" Id="436c41b7-5149-4483-aa77-45ac936685dd" />
-</Solution>
