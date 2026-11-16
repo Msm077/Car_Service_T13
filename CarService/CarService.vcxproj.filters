@@ -62,5 +62,11 @@
     <ClInclude Include="IDLE_List.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Late_List.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Center.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

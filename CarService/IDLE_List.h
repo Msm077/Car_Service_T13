@@ -24,11 +24,10 @@ public:
                 newCar->setNext(current->getNext());
                 current->setNext(newCar);
             }
-
-            
             current = current->getNext();
         }
-            if (!newCar->getNext()) { current->setNext(newCar); backPtr = newCar; }
+            current->setNext(newCar); 
+            backPtr = newCar; 
                 return;
     }
 };
