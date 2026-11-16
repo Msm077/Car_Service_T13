@@ -1,5 +1,5 @@
 #pragma once
-#include "priQueue.h"
+#include "LinkedQueue.h"
 #include"Car.h"
 #include<cstdlib>
 
@@ -11,7 +11,7 @@ class LATE_list :
     int Pcncl;
 public:
     void setPcncl(int c) {
-        Pcncl = c % 100;
+        Pcncl = c % 101;
     }
     int getPcncl(){
         return Pcncl;
@@ -59,6 +59,8 @@ public:
         Car* carToBeRemoved = current->getNext()->getItem();
         Node<Car*>* temp = current->getNext();
         current->setNext(temp->getNext());
+        carToBeRemoved->setStatus(CNCL);
+        carToBeRemoved->setFinishTime(t);
         if (!current->getNext()) { backPtr = current; }
         delete temp;
         return carToBeRemoved;

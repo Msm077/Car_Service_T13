@@ -1,4 +1,4 @@
-#define UI_H
+#pragma once
 
 #include <iostream>
 #include <string>

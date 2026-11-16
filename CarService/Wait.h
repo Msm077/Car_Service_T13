@@ -5,8 +5,6 @@ template <class T>
 class Wait:public LinkedQueue<Car*>
 {
 public:
-
-
 	int GetTotalServiceTime() {
 		int sT = 0;
 		Node<Car*>* current = frontPtr;

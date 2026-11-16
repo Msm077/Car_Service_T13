@@ -11,7 +11,7 @@ class ERLY_List :
     int Presc;
 public:
     void setPresc(int c) {
-        Presc = c % 100;
+        Presc = c % 101;
     }
     int getPresc() {
         return Presc;
@@ -57,6 +57,7 @@ public:
         Car* carToBeRemoved = current->getNext()->getItem(zDummy);
         carToBeRemoved->setAppointmentTime(rand() % ((carToBeRemoved->getAppointmentTime() + 50) - carToBeRemoved->getAppointmentTime() + 1) + carToBeRemoved->getAppointmentTime());
         carToBeRemoved->setArrivalTime(rand() % ((t + 50) - t + 1) + t);
+        carToBeRemoved->setStatus(IDLE);
         priNode<Car*>* temp = current->getNext();
         current->setNext(temp->getNext());
         delete temp;

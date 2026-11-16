@@ -12,6 +12,7 @@ private:
     int appointmentTime;        // PT
     int arrivalTime;            // VT
     int diagnosisDuration;      // DD
+    int finishTime;
     Service* currentService;  // dynamically allocated array of services
     int serviceCount;           // how many services are in the array
     SequenceType sequenceType;
@@ -27,6 +28,7 @@ public:
     string getCar_ID() const { return Car_ID; }
     int getAppointmentTime() const { return appointmentTime; }
     int getArrivalTime() const { return arrivalTime; }
+    int getfinishTime() const { return finishTime; }
     int getDiagnosisDuration() const { return diagnosisDuration; }
     SequenceType getSequenceType() const { return sequenceType; }
     Status getStatus() const { return status; }
@@ -39,6 +41,7 @@ public:
     void setCar_ID(string newCid) { Car_ID = newCid; }
     void setAppointmentTime(int newPT) { appointmentTime = newPT; }
     void setArrivalTime(int newVT) { arrivalTime = newVT; }
+    void setFinishTime(int newVT) { finishTime = newVT; }
     void setDiagnosisDuration(int newDD) { diagnosisDuration = newDD; }
     void setSequenceType(SequenceType newType) { sequenceType = newType; }
     void setCurrentService(Service* s) { currentService = s; }
