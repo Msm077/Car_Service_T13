@@ -52,7 +52,7 @@ public:
         }
         
         int i = 2;
-        while (!(randCar == i)) {
+        while (i < randCar) {
             i++;
             current = current->getNext();
         } 

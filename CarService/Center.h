@@ -16,12 +16,12 @@ class Center
 	LinkedQueue<Car*> REDY_LIST;
 	LinkedQueue<Car*> FREE_DU_LIST;
 	priQueue<Car*> DIAG_CARS;
-	Wait<Bays*> MECH_W_LIST;
-	Wait<Bays*> ELECTRIC_W_LIST;
-	Wait<Bays*> WASH_W_LIST;
-	LinkedQueue<Car*> MECH_F_LIST;
-	LinkedQueue<Car*> ELECTRIC_F_LIST;
-	LinkedQueue<Car*> WASH_F_LIST;
+	Wait<Car*> MECH_W_LIST;
+	Wait<Car*> ELECTRIC_W_LIST;
+	Wait<Car*> WASH_W_LIST;
+	LinkedQueue<Bays*> MECH_F_LIST;
+	LinkedQueue<Bays*> ELECTRIC_F_LIST;
+	LinkedQueue<Bays*> WASH_F_LIST;
 	priQueue<Car*> INSERV_CARS;
 	ArrayStack<Car*> CNCL_LIST;
 	ArrayStack<Car*> FNSH_LIST;

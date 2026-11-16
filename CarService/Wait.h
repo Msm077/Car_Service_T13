@@ -12,7 +12,7 @@ public:
 			sT = sT + current->getItem()->getCurrentService()->getDuration();
 		current = current->getNext();
 		}
-
+		return sT;
 	}
 };
 

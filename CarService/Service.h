@@ -4,6 +4,7 @@
 #pragma once
 
 #include<iostream>
+#include "DEFS.h"
 using namespace std;
 
 
