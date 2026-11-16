@@ -43,7 +43,7 @@ Single Node Case:
 
 #include "Node.h"
 #include "QueueADT.h"
-
+#include <vector>
 #include <iostream>
 using namespace std;
 
@@ -54,7 +54,6 @@ class LinkedQueue:public QueueADT<T>
 protected:  //in case you need to inherit for the project	
 	Node<T>* backPtr;
 	Node<T>* frontPtr;
-	int count;
 public :
 	LinkedQueue();	
 	bool isEmpty() const ;
@@ -62,8 +61,7 @@ public :
 	bool dequeue(T& frntEntry);  
 	bool peek(T& frntEntry)  const;	
 	~LinkedQueue();
-	int GetCount() const;                   // ADDED
-	void print(int maxItems = -1) const;
+
 	//copy constructor
 	LinkedQueue(const LinkedQueue<T> & LQ);
 };
@@ -80,7 +78,6 @@ LinkedQueue<T>::LinkedQueue()
 {
 	backPtr=nullptr;
 	frontPtr=nullptr;
-	count = 0;
 
 }
 /////////////////////////////////////////////////////////////////////////////////////////
@@ -118,7 +115,6 @@ bool LinkedQueue<T>::enqueue( const T& newEntry)
 		backPtr->setNext(newNodePtr); // The queue was not empty
 
 	backPtr = newNodePtr; // New node is the last node now
-	count++;
 	return true ;
 } // end enqueue
 
@@ -148,7 +144,7 @@ bool LinkedQueue<T>:: dequeue(T& frntEntry)
 		
 	// Free memory reserved for the dequeued node
 	delete nodeToDeletePtr;
-	count--;
+
 	return true;
 
 }
@@ -178,9 +174,17 @@ removes all nodes from the queue by dequeuing them
 template <typename T>
 LinkedQueue<T>::~LinkedQueue()
 {
+	//Note that the cout statements here is just for learning purpose
+	//They should be normally removed from the destructor
+	cout<<"\nStarting LinkedQueue destructor...";
+	cout<<"\nFreeing all nodes in the queue...";
+
 	//Free all nodes in the queue
 	T temp;
 	while(dequeue(temp));
+	
+	cout<<"\n Is LinkedQueue Empty now?? ==> "<<boolalpha<<isEmpty();
+	cout<<"\nEnding LinkedQueue destructor..."<<endl;
 }
 /////////////////////////////////////////////////////////////////////////////////////////
 /*
@@ -196,32 +200,12 @@ template <typename T>
 LinkedQueue<T>::LinkedQueue(const LinkedQueue<T> & LQ)
 {	
 	frontPtr = backPtr = nullptr;
-	count = 0;
 	Node<T>* NodePtr = LQ.frontPtr;	//start at the front node in LQ
 	while (NodePtr)
 	{
 		enqueue(NodePtr->getItem());	//get data of each node and enqueue it in this queue 
 		NodePtr = NodePtr->getNext();
 	}	
-}
-
-template <typename T>
-int LinkedQueue<T>::GetCount() const
-{
-	return count;
-}
-
-template <typename T>
-void LinkedQueue<T>::print(int maxItems) const
-{
-	Node<T>* p = frontPtr;
-	int printed = 0;
-	while (p && (maxItems < 0 || printed < maxItems))
-	{
-		cout << p->getItem() << " ";
-		p = p->getNext();
-		printed++;
-	}
 }
 
 #endif
