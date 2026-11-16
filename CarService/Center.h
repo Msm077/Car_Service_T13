@@ -7,6 +7,7 @@
 #include "Wait.h"
 #include "ArrayStack.h"
 #include "Bays.h"
+#include "UI.h"
 class Center
 {
 
@@ -34,6 +35,13 @@ public:
 	void Test() {
 
 
+	}
+	void PrintScreen(UI& ui, int timestep) {
+		ui.printTimestep(timestep, IDLE_LIST, ERLY_LIST, LATE_LIST, REDY_LIST,
+			FREE_DU_LIST, DIAG_CARS,
+			MECH_W_LIST, ELECTRIC_W_LIST, WASH_W_LIST,
+			MECH_F_LIST, ELECTRIC_F_LIST, WASH_F_LIST,
+			INSERV_CARS, CNCL_LIST, FNSH_LIST);
 	}
 
 };

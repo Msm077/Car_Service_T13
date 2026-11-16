@@ -19,4 +19,5 @@ public:
 		this->type = type;
 		this->stat = stat;
 	}
+	string getName() const { return name; }
 };
