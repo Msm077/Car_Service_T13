@@ -3,6 +3,7 @@
 using namespace std;
 #include "Service.h"
 #include "DEFS.h"
+#include "Bays.h"
 #include "LinkedQueue.h"
 
 class Car
@@ -18,7 +19,7 @@ private:
     int serviceCount;           // how many services are in the array
     SequenceType sequenceType;
     Status status;
-    LinkedQueue<Service*> Services;
+    Service* requiredServices;
 
 
 public:

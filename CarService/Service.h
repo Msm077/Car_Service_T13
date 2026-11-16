@@ -15,7 +15,7 @@ private:
 	Stype type;
 	int duration;
 public:
-	
+	Service() : type(WASHING), duration(0) {}
 	Service(const Stype& type, int duration) : type(type), duration(duration) {
 		if (duration <= 0) {
 			cout << "Service duration must be positive" << endl;

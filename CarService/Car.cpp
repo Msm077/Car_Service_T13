@@ -75,61 +75,9 @@ Car::~Car() {
     delete[] requiredServices;
 }
 
-void Car::updateArrivalStatus(int currentTimestep) {
-    if (status == Status::IDLE && arrivalTime <= currentTimestep) {
-        status = (arrivalTime > appointmentTime) ? Status::LATE : Status::ERLY;
-    }
-}
-
-// ---------- Getters ----------
-string Car::getCar_ID() const { return Car_ID; }
-int Car::getAppointmentTime() const { return appointmentTime; }
-int Car::getArrivalTime() const { return arrivalTime; }
-int Car::getDiagnosisDuration() const { return diagnosisDuration; }
-Car::SequenceType Car::getSequenceType() const { return sequenceType; }
-Car::Status Car::getStatus() const { return status; }
-int Car::getServiceCount() const { return serviceCount; }
-
-const Service& Car::getService(int index) const {
-    if (index < 0 || index >= serviceCount) {
-        cout << "Service index out of range"<< endl;
-    }
-    return requiredServices[index];
-}
-
-// ---------- Setter ----------
-
-void Car::setCar_ID(string newCid) { Car_ID = newCid; }
-
-void Car::setAppointmentTime(int newPT) { appointmentTime = newPT; }
-
-void Car::setArrivalTime(int newVT) { arrivalTime = newVT; }
-
-void Car::setDiagnosisDuration(int newDD) {
-    if (newDD < 0) {
-        cout<<"Diagnosis duration cannot be negative"<< endl;
-    }
-    diagnosisDuration = newDD;
-}
-
-void Car::setSequenceType(SequenceType newType) { sequenceType = newType; }
-
-void Car::setStatus(Status newStatus) { status = newStatus; }
-
-void Car::setRequiredServices(const Service* services, int count) {
-    if (count < 0 || (count > 0 && services == nullptr)) {
-        cout<<"Invalid services array"<< endl;
-    }
-
-    // build the new array first, then free the old one
-    Service* newArray = nullptr;
-    if (count > 0) {
-        newArray = new Service[count];
-        for (int i = 0; i < count; ++i) {
-            newArray[i] = services[i];
-        }
-    }
-    delete[] requiredServices;
-    requiredServices = newArray;
-    serviceCount = count;
-}
+//void Car::updateArrivalStatus(int currentTimestep) {
+//    if (status == Status::IDLE && arrivalTime <= currentTimestep) {
+//        status = (arrivalTime > appointmentTime) ? Status::LATE : Status::ERLY;
+//    }
+//}
+    
