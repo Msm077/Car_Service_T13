@@ -70,14 +70,34 @@ Car& Car::operator=(const Car& other) {
     return *this;
 }
 
-// Destructor: free the array
+
 Car::~Car() {
     delete[] requiredServices;
 }
 
-//void Car::updateArrivalStatus(int currentTimestep) {
-//    if (status == Status::IDLE && arrivalTime <= currentTimestep) {
-//        status = (arrivalTime > appointmentTime) ? Status::LATE : Status::ERLY;
-//    }
-//}
-    
+/ inline ostream & operator<<(ostream & os, const Car * car) {
+    if (car == nullptr) return os << "[null]";
+
+    const string id = car->getCar_ID();
+    os << "[";
+    if (id.empty() || id[0] != 'C') os << "C";
+    os << id;
+
+    switch (car->getStatus()) {
+    case DIAG:
+    case SERV:
+        os << ", " << car->getAB();
+        break;
+    case WAIT:
+        if (car->getCurrentService() != nullptr)
+            os << ", " << car->getCurrentService()->getDuration();
+        break;
+    case CNCL:
+    case FNSH:
+        os << ", " << car->getfinishTime();
+        break;
+    default:
+        os << ", " << car->getArrivalTime() << ", " << car->getAppointmentTime();
+        break;
+    }
+    retur

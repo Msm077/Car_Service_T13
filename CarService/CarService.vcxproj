@@ -146,7 +146,6 @@
     <ClInclude Include="ArrayStack.h" />
     <ClInclude Include="Bays.h" />
     <ClInclude Include="Car.h" />
-    <ClInclude Include="CarPrint.h" />
     <ClInclude Include="Center.h" />
     <ClInclude Include="DEFS.h" />
     <ClInclude Include="ERLY_List.h" />
