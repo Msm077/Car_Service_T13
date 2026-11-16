@@ -146,9 +146,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ArrayStack.h" />
+    <ClInclude Include="Bays.h" />
     <ClInclude Include="Car.h" />
     <ClInclude Include="Center.h" />
     <ClInclude Include="IDLE_List.h" />
+    <ClInclude Include="Late_List.h" />
     <ClInclude Include="LinkedQueue.h" />
     <ClInclude Include="Node.h" />
     <ClInclude Include="priNode.h" />
