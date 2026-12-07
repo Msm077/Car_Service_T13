@@ -28,7 +28,7 @@ public:
 
     Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDuration,
         const Service* services, int serviceCount, SequenceType sequenceType,
-        Bays* AssignedBay, Service* currentService, int finishTime, int nextService, int onTimeMark);
+        Bays* AssignedBay, Service* currentService, int finishTime, int nextService=0, int onTimeMark=0);
     Car(const Car& other);
     Car& operator=(const Car& other);
     ~Car();
@@ -61,7 +61,17 @@ public:
     void setSequenceType(SequenceType newType) { sequenceType = newType; }
     void setCurrentService(Service* s) { currentService = s; }
     void setStatus(Status newStatus) { status = newStatus; }
-    void setRequiredServices(Service* services, int count) { requiredServices = services; serviceCount = count; }
+
+    void setRequiredServices(Service* services, int count) {
+        delete[] requiredServices;
+        requiredServices = nullptr;
+        serviceCount = count;
+        nextService = 0;
+        if (count > 0) {
+            requiredServices = new Service[count];
+            for (int i = 0; i < count; ++i) requiredServices[i] = services[i];
+        }
+    }
 
 };
 

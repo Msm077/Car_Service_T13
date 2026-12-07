@@ -81,6 +81,8 @@ Car& Car::operator=(const Car& other) {
     AssignedBay = other.AssignedBay;
     currentService = other.currentService;
     finishTime = other.finishTime;
+    nextService = other.nextService;
+    onTimeMark = other.onTimeMark;
     return *this;
 }
 

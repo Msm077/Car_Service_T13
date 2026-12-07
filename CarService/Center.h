@@ -30,10 +30,12 @@ class Center
 	priQueue<Car*> INSERV_CARS;
 	ArrayStack<Car*> CNCL_LIST;
 	ArrayStack<Car*> FNSH_LIST;
-	int bustTime[4];
+	int busyTime[4];
 	int totalCars = 0;
 	int finishedCount = 0;
 	int cancelledCount = 0;
+	int onTimeCount = 0;
+	int rescheduleCount = 0;
 
 
 public:
@@ -42,9 +44,16 @@ public:
 		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
 		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
 		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
+		for (int i = 1; i < 4; i++) busyTime[i] = 0;
 	}
-	
 	static bool chance(int percent) { return rand() % 100 < percent; }
+	void PrintScreen(UI& ui, int timestep) {
+		ui.printTimestep(timestep, IDLE_LIST, ERLY_LIST, LATE_LIST, REDY_LIST,
+			FREE_DU_LIST, DIAG_CARS,
+			MECH_W_LIST, ELECTRIC_W_LIST, WASH_W_LIST,
+			MECH_F_LIST, ELECTRIC_F_LIST, WASH_F_LIST,
+			INSERV_CARS, CNCL_LIST, FNSH_LIST);
+	}
 	void Update() {
 
 	}
