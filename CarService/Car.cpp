@@ -3,7 +3,7 @@
 
 Car::Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDuration,
     const Service* services, int serviceCount, SequenceType sequenceType,
-    Bays* AssignedBay, Service* currentService, int finishTime)
+    Bays* AssignedBay, Service* currentService, int finishTime, int nextService, int onTimeMark)
     : Car_ID(Car_ID),
     appointmentTime(appointmentTime),
     arrivalTime(arrivalTime),
@@ -14,7 +14,9 @@ Car::Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDurat
     status(Status::IDLE),                 // every car starts as not-yet-arrived
     AssignedBay(AssignedBay),
     currentService(currentService),
-    finishTime(finishTime)
+    finishTime(finishTime),
+    nextService(nextService),
+    onTimeMark(onTimeMark)
 {
     if (diagnosisDuration < 0) {
         cout << "Diagnosis duration cannot be negative" << endl;
@@ -42,7 +44,9 @@ Car::Car(const Car& other)
     status(other.status),
     AssignedBay(other.AssignedBay),
     currentService(other.currentService),
-    finishTime(other.finishTime)
+    finishTime(other.finishTime),
+    nextService(other.nextService),
+    onTimeMark(other.onTimeMark)
 {
     if (serviceCount > 0) {
         requiredServices = new Service[serviceCount];

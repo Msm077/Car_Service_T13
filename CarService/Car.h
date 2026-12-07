@@ -13,10 +13,12 @@ private:
     int appointmentTime;        // PT
     int arrivalTime;            // VT
     int diagnosisDuration;      // DD
-    int finishTime;
+    int finishTime;       
+    int nextService;
+    int onTimeMark;
     Bays* AssignedBay;
-    Service* currentService;  // dynamically allocated array of services
-    int serviceCount;           // how many services are in the array
+    Service* currentService;  
+    int serviceCount;          
     SequenceType sequenceType;
     Status status;
     Service* requiredServices;
@@ -25,7 +27,8 @@ private:
 public:
 
     Car(string Car_ID, int appointmentTime, int arrivalTime, int diagnosisDuration,
-        const Service* services, int serviceCount, SequenceType sequenceType, Bays* AssignedBay, Service* currentService, int finishTime);
+        const Service* services, int serviceCount, SequenceType sequenceType,
+        Bays* AssignedBay, Service* currentService, int finishTime, int nextService, int onTimeMark);
     Car(const Car& other);
     Car& operator=(const Car& other);
     ~Car();
@@ -35,6 +38,8 @@ public:
     int getAppointmentTime() const { return appointmentTime; }
     int getArrivalTime() const { return arrivalTime; }
     int getfinishTime() const { return finishTime; }
+    int getNextService() const { return nextService; }
+    int getOnTimeMark() const { return onTimeMark; }
     Bays* getAB() const { return AssignedBay; }
     int getDiagnosisDuration() const { return diagnosisDuration; }
     SequenceType getSequenceType() const { return sequenceType; }
@@ -49,13 +54,14 @@ public:
     void setAppointmentTime(int newPT) { appointmentTime = newPT; }
     void setArrivalTime(int newVT) { arrivalTime = newVT; }
     void setFinishTime(int newVT) { finishTime = newVT; }
+    void setNextService(int ns) { nextService = ns; }
+    void setOnTimeMark(int onTime) { onTimeMark = onTime; }
     void setAB(Bays* s) { AssignedBay = s; }
     void setDiagnosisDuration(int newDD) { diagnosisDuration = newDD; }
     void setSequenceType(SequenceType newType) { sequenceType = newType; }
     void setCurrentService(Service* s) { currentService = s; }
     void setStatus(Status newStatus) { status = newStatus; }
-    // Replaces the whole service list (copies the given array)
-    void setRequiredServices(const Service* services, int count);
+    void setRequiredServices(Service* services, int count) { requiredServices = services; serviceCount = count; }
 
 };
 
