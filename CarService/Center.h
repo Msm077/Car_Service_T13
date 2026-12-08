@@ -79,6 +79,20 @@ public:
 		}
 		return onTimeCount;
 	}
+
+	void handleCancel(int t) {
+		Car* c = LATE_LIST.CancelRandomCar(t);   
+		if (c != nullptr)
+			cancelCar(c, t);
+	}
+
+	void cancelCar(Car* c, int t) {
+		c->setStatus(CNCL);
+		c->setFinishTime(t);     
+		CNCL_LIST.push(c);     
+		cancelledCount++;
+	}
+
 	~Center() {
 		Bays* b;
 		while (FREE_DU_LIST.dequeue(b)) delete b;
