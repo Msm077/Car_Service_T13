@@ -57,9 +57,28 @@ public:
 	void Update() {
 
 	}
-	
-	
-	
+	int moveArrived(int t) {
+		
+		Car* c;
+		while (IDLE_LIST.peek(c) && c->getArrivalTime() <= t) {
+			IDLE_LIST.dequeue(c);
+			if (c->getAppointmentTime() > c->getArrivalTime()) {
+				c->setStatus(ERLY);
+				ERLY_LIST.enqueue(c, -c->getAppointmentTime());
+			}
+			else if (c->getAppointmentTime() < c->getArrivalTime()) {
+				c->setStatus(LATE);
+				c->setOnTimeMark(onTimeCount);
+				LATE_LIST.enqueue(c);
+			}
+			else {
+				c->setStatus(REDY);
+				REDY_LIST.enqueue(c);
+				onTimeCount++;
+			}
+		}
+		return onTimeCount;
+	}
 	~Center() {
 		Bays* b;
 		while (FREE_DU_LIST.dequeue(b)) delete b;
