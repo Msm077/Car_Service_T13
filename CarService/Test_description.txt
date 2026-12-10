@@ -1,0 +1,9 @@
+in1.txt (100 cars, bays DU/MU/EU/WU = 3/3/3/2, WB_Cap = 3, Pcancel = 0, Presc = 0): Baseline: balanced bays, Pcancel=0, Presc=0, mix of LATE/ERLY/on-time cars, no cancellation or rescheduling
+in2.txt (150 cars, bays DU/MU/EU/WU = 1/2/2/1, WB_Cap = 2, Pcancel = 10, Presc = 10): Few bays (heavy congestion): long waiting lists, FS vs SS comparison, Pcancel=10, Presc=10, small wash capacity 2
+in3.txt (200 cars, bays DU/MU/EU/WU = 6/8/8/4, WB_Cap = 4, Pcancel = 0, Presc = 0): Many bays and bursts of cars with the same VT: light load, almost no waiting, wash bay capacity 4 used by several cars at once
+in4.txt (250 cars, bays DU/MU/EU/WU = 2/3/3/2, WB_Cap = 3, Pcancel = 50, Presc = 50): Cancellation and rescheduling illustration: Pcancel=50, Presc=50, many LATE cars (cancel from LATE) and ERLY cars (reschedule back to IDLE), cancel after diagnosis
+in5.txt (300 cars, bays DU/MU/EU/WU = 3/4/4/2, WB_Cap = 3, Pcancel = 10, Presc = 50): Mostly ERLY cars with Presc=50: ERLY to REDY rule (REDY empty, up to 3 cars), repeated rescheduling, Pcancel=10
+in6.txt (350 cars, bays DU/MU/EU/WU = 2/3/3/2, WB_Cap = 3, Pcancel = 20, Presc = 20): Most scenarios together: bursts, LATE rule (wait for 3 on-time cars, max 2 per step), ERLY, on-time, PT==VT, cancel and reschedule, FS and SS, moderate bays
+
+Cancellation and rescheduling are illustrated most clearly in: in4.txt
+The input file testing the most scenarios: in6.txt

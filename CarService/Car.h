@@ -22,7 +22,7 @@ private:
     SequenceType sequenceType;
     Status status;
     Service* requiredServices;
-
+    Bays* AssignedBay2 = nullptr;      // second bay, used only by COMBO cars
 
 public:
 
@@ -46,7 +46,15 @@ public:
     Status getStatus() const { return status; }
     int getServiceCount() const { return serviceCount; }
     Service* getCurrentService() const { return currentService;}
-    
+    Bays* getAB2() const { return AssignedBay2; }
+
+    int getTotalServiceTime() const {
+        int sum = 0;
+        for (int i = 0; i < serviceCount; i++) {
+            sum += requiredServices[i].getDuration();
+        }
+        return sum;
+    }
 
 
     // ---------- Setters ----------
@@ -61,7 +69,7 @@ public:
     void setSequenceType(SequenceType newType) { sequenceType = newType; }
     void setCurrentService(Service* s) { currentService = s; }
     void setStatus(Status newStatus) { status = newStatus; }
-
+    void setAB2(Bays* s) { AssignedBay2 = s; }
     void setRequiredServices(Service* services, int count) {
         delete[] requiredServices;
         requiredServices = nullptr;
@@ -72,6 +80,7 @@ public:
             for (int i = 0; i < count; ++i) requiredServices[i] = services[i];
         }
     }
+
 
 };
 

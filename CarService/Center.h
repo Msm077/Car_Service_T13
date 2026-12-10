@@ -12,6 +12,10 @@
 #include <string>
 #include <ctime>
 #include <cstdlib>
+#include <fstream>
+#include <iomanip>
+
+using namespace std;
 class Center
 {
 
@@ -24,6 +28,7 @@ class Center
 	Wait<Car*> MECH_W_LIST;
 	Wait<Car*> ELECTRIC_W_LIST;
 	Wait<Car*> WASH_W_LIST;
+	Wait<Car*> COMBO_W_LIST;
 	LinkedQueue<Bays*> MECH_F_LIST;
 	LinkedQueue<Bays*> ELECTRIC_F_LIST;
 	LinkedQueue<Bays*> WASH_F_LIST;
@@ -36,6 +41,14 @@ class Center
 	int cancelledCount = 0;
 	int onTimeCount = 0;
 	int rescheduleCount = 0;
+	void assignFromList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t);
+
+	// ---- data for statistics
+	int totalSlots[4] = { 0, 0, 0, 0 };   // bay capacity per unit type: bays x capacity (indexed by Stype)
+	int sumTW = 0, sumTS = 0;           // totals over FINISHED cars
+	int fsWait = 0, ssWait = 0;         // total waiting time of FS / SS finished cars
+	int fsCount = 0, ssCount = 0;       // number of FS / SS finished cars
+	int totalTime = 0;                  // total simulation time = highest FT
 
 
 public:
@@ -44,7 +57,12 @@ public:
 		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
 		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
 		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
-		for (int i = 1; i < 4; i++) busyTime[i] = 0;
+		for (int i = 0; i < 4; i++) busyTime[i] = 0;   // was i = 1, which skipped WASHING (index 0)
+
+		totalSlots[DIAGNOSIS] = nDiag;                // each diagnosis bay holds 1 car
+		totalSlots[MECH] = nMech;
+		totalSlots[ELECTRICAL] = nElec;
+		totalSlots[WASHING] = nWash * washCap;      // a wash bay holds washCap cars at once
 	}
 	static bool chance(int percent) { return rand() % 100 < percent; }
 	void PrintScreen(UI& ui, int timestep) {
@@ -92,6 +110,125 @@ public:
 		CNCL_LIST.push(c);     
 		cancelledCount++;
 	}
+
+	// Moves cars from ONE wait list into the bays of the matching unit.
+// Stops when the wait list is empty or no free bay is left, so there is
+// no random split and no limit of 6 cars per timestep.
+	void assignFormList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t) {
+		Car* c = nullptr;
+		Bays* b = nullptr;
+		while (!waitList.isEmpty() && freeBays.peek(b)) { // peek: look at a free bay without removing it
+			waitList.dequeue(c); // FCFS: take the car that waited longest
+			b->addCar(); // put the car in the bay (increases its count)
+			if (!b->isFree()) // bay is now full -> no longer available
+				freeBays.dequeue(b); // remove it from the free list
+			int dur = c->getCurrentService()->getDuration();// how long this service takes
+			c->setAB(b);  // remember which bay serves the car
+			c->setStatus(SERV);                             // car is now being served
+			c->setFinishTime(t + dur);                      // timestep when this service ends
+			INSERV_CARS.enqueue(c, -(t + dur));             // negative priority so the earliest finish is on top
+			busyTime[type] += dur;                          // add to bay-utilization statistics
+		}
+	}
+	// Writes the final output file: one line per car (finished or cancelled),
+// sorted by finish time from highest to lowest, then the statistics block.
+// Format of each line: FT CID PT VT TW TS State
+// It empties FNSH_LIST and CNCL_LIST and deletes the cars, so call it once, after the last PrintScreen.
+	void writeOutput(const string& file) {
+		ofstream out(file);                                          // open (create) the output file
+		if (!out) { cout << "Cannot open output file\n"; return; }   // stop if the file can't be created
+
+		priQueue<Car*> sorted;                                       // used only to sort the cars by finish time
+		Car* c = nullptr;
+		while (FNSH_LIST.pop(c)) sorted.enqueue(c, c->getfinishTime());  // move all finished cars in (priority = FT)
+		while (CNCL_LIST.pop(c)) sorted.enqueue(c, c->getfinishTime());  // move all cancelled cars in (FT = cancel time)
+
+		int pri;                                                     // receives the priority on dequeue (not used afterwards)
+		bool first = true;                                           // true only for the first car taken out
+		while (sorted.dequeue(c, pri)) {                             // highest finish time comes out first
+			bool done = (c->getStatus() == FNSH);                    // true = finished, false = cancelled
+			int ft = c->getfinishTime();                             // finish time (or cancel time)
+			int ts = done ? c->getTotalServiceTime() : 0;            // total service time; 0 for cancelled cars
+			int tw = ft - c->getArrivalTime() - ts;                  // total waiting time: TW = FT - VT - TS
+
+			if (first) { totalTime = ft; first = false; }            // first car out has the highest FT = total simulation time
+
+			if (done) {                                              // statistics use finished cars only
+				sumTW += tw;                                         // total waiting time of all finished cars
+				sumTS += ts;                                         // total service time of all finished cars
+				if (c->getSequenceType() == FS) { fsWait += tw; fsCount++; }   // flexible-sequence cars
+				else { ssWait += tw; ssCount++; }   // strict-sequence cars
+			}
+
+			out << ft << " " << c->getCar_ID() << " " << c->getAppointmentTime() << " "
+				<< c->getArrivalTime() << " " << tw << " " << ts << " "
+				<< (done ? 'F' : 'C') << "\n";                       // write the car's line: F = Finished, C = Cancelled
+
+			delete c;                                                // free the car after its last use (keep only the delete line that matches your ~Car())
+		}
+		out << "-----------------------------------------\n";        // dashes line between the car lines and the statistics
+		writeStatistics(out);                                        // write the statistics block
+		out.close();                                                 // close the file
+	}
+
+
+
+
+
+	// Prints the statistics block after the car lines, in the format of the project description.
+	void writeStatistics(ofstream& out) {
+		out << fixed << setprecision(1);                 // one decimal place everywhere
+
+		double avgTW = finishedCount ? (double)sumTW / finishedCount : 0;   // guard against divide by zero
+		double avgTS = finishedCount ? (double)sumTS / finishedCount : 0;
+		double ratio = avgTS ? avgTW / avgTS * 100 : 0;  // wait-to-service ratio as a percentage
+
+		// utilization = busy time / (bay slots x total timesteps)
+		double util[4];
+		for (int i = 0; i < 4; i++)
+			util[i] = (totalSlots[i] && totalTime) ? 100.0 * busyTime[i] / (totalSlots[i] * totalTime) : 0;
+
+		double fsAvg = fsCount ? (double)fsWait / fsCount : 0;
+		double ssAvg = ssCount ? (double)ssWait / ssCount : 0;
+		double reduction = ssAvg ? (ssAvg - fsAvg) / ssAvg * 100 : 0;       // (SS - FS) / SS
+
+		out << "Total Simulation Time = " << totalTime << " | Total Cars = " << totalCars << "\n";
+		out << "Avg Waiting Time (TW) = " << avgTW << " timesteps | Avg Service Time (TS) = " << avgTS << " timesteps\n";
+		out << "Average Wait-to-Service Ratio: " << ratio << "% (Avg wait/Avg service)\n";
+		out << "Bay Utilization: MB = " << util[MECH] << "%, WB = " << util[WASHING]
+			<< "%, EB = " << util[ELECTRICAL] << "%, DB = " << util[DIAGNOSIS] << "%\n";
+		out << "Cancellation Rate = " << (totalCars ? 100.0 * cancelledCount / totalCars : 0)
+			<< "% | Rescheduling Rate = " << (totalCars ? 100.0 * rescheduleCount / totalCars : 0) << "%\n";
+		out << "Flexible Sequence (FS) Average WT: " << fsAvg << " timesteps\n";
+		out << "Strict Sequence (SS) Average WT: " << ssAvg << " timesteps\n";
+		out << "= " << reduction << "% latency reduction via FS\n";
+	}
+
+	// Starts COMBO cars only when a mechanical AND an electrical bay are free at the same timestep.
+	void assignCombo(int t) {
+		Car* c = nullptr; Bays* mb = nullptr; Bays* eb = nullptr;
+		while (!COMBO_W_LIST.isEmpty() && MECH_F_LIST.peek(mb) && ELECTRIC_F_LIST.peek(eb)) {
+			COMBO_W_LIST.dequeue(c);
+			mb->addCar(); eb->addCar();                    // both bays have capacity 1, so both become full
+			MECH_F_LIST.dequeue(mb);                       // remove both from their free lists
+			ELECTRIC_F_LIST.dequeue(eb);
+			int dur = c->getCurrentService()->getDuration();
+			c->setAB(mb); c->setAB2(eb);                   // remember BOTH bays
+			c->setStatus(SERV);
+			c->setFinishTime(t + dur);
+			INSERV_CARS.enqueue(c, -(t + dur));
+			busyTime[MECH] += dur; busyTime[ELECTRICAL] += dur;
+		}
+	}
+
+	// Calls the helper once per unit type (Mechanical, Electrical, Wash) every timestep.
+	void assignServiceBays(int t) {
+		assignCombo(t);                                                    // combo cars first, so they are not starved
+		assignFromList(MECH_W_LIST, MECH_F_LIST, MECH, t);
+		assignFromList(ELECTRIC_W_LIST, ELECTRIC_F_LIST, ELECTRICAL, t);
+		assignFromList(WASH_W_LIST, WASH_F_LIST, WASHING, t);
+	}
+
 
 	~Center() {
 		Bays* b;
