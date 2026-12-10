@@ -82,7 +82,7 @@ public:
 
 	void handleCancel(int t) {
 		Car* c = LATE_LIST.CancelRandomCar(t);   
-		if (c != nullptr)
+		if (c != NULL)
 			cancelCar(c, t);
 	}
 
@@ -92,6 +92,15 @@ public:
 		CNCL_LIST.push(c);     
 		cancelledCount++;
 	}
+
+	void handleReschedule(int t){
+		Car* c = ERLY_LIST.RemoveRandomCar(t);
+		if (c != NULL) {
+			rescheduleCount++;
+			IDLE_LIST.insertCar(c);
+		}
+	}
+
 
 	~Center() {
 		Bays* b;

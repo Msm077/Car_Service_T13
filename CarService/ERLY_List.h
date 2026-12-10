@@ -49,13 +49,13 @@ public:
                 current = current->getNext();
             }
             carToBeRemoved = current->getNext()->getItem(zDummy);
+            priNode<Car*>* temp = current->getNext();
+            current->setNext(temp->getNext());
+            delete temp;
         }
         carToBeRemoved->setAppointmentTime(carToBeRemoved->getAppointmentTime() + 1 + rand() % 50);
         carToBeRemoved->setArrivalTime(t + 1 + rand() % 50);                                         
         carToBeRemoved->setStatus(IDLE);
-        priNode<Car*>* temp = current->getNext();
-        current->setNext(temp->getNext());
-        delete temp;
         return carToBeRemoved;
 
         
