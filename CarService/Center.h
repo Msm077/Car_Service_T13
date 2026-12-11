@@ -100,7 +100,7 @@ public:
 
 	void handleCancel(int t) {
 		Car* c = LATE_LIST.CancelRandomCar(t);   
-		if (c != nullptr)
+		if (c != NULL)
 			cancelCar(c, t);
 	}
 
@@ -227,6 +227,13 @@ public:
 		assignFromList(MECH_W_LIST, MECH_F_LIST, MECH, t);
 		assignFromList(ELECTRIC_W_LIST, ELECTRIC_F_LIST, ELECTRICAL, t);
 		assignFromList(WASH_W_LIST, WASH_F_LIST, WASHING, t);
+	}
+	void handleReschedule(int t){
+		Car* c = ERLY_LIST.RemoveRandomCar(t);
+		if (c != NULL) {
+			rescheduleCount++;
+			IDLE_LIST.insertCar(c);
+		}
 	}
 
 
