@@ -31,10 +31,10 @@ public:
 
 
     Car* CancelRandomCar(int t) {
-        int r = rand() % 101;
+        int r = rand() % 100;
         int c = counter();
         if (c == 0) return nullptr;
-        if (r > Pcncl) return nullptr;
+        if (r >= Pcncl) return nullptr;
         Node<Car*>* current = frontPtr;
         int randCar = rand() % c + 1;
         if (c == 1) {

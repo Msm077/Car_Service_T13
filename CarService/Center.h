@@ -41,28 +41,17 @@ class Center
 	int cancelledCount = 0;
 	int onTimeCount = 0;
 	int rescheduleCount = 0;
-	void assignFromList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t);
-
-	// ---- data for statistics
 	int totalSlots[4] = { 0, 0, 0, 0 };   // bay capacity per unit type: bays x capacity (indexed by Stype)
 	int sumTW = 0, sumTS = 0;           // totals over FINISHED cars
 	int fsWait = 0, ssWait = 0;         // total waiting time of FS / SS finished cars
 	int fsCount = 0, ssCount = 0;       // number of FS / SS finished cars
 	int totalTime = 0;                  // total simulation time = highest FT
 
+	void assignFromList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t);
 
 public:
-	Center(int nDiag = 3, int nMech = 4, int nElec = 4, int nWash = 2, int washCap = 3) {
-		for (int i = 1; i <= nDiag; i++) FREE_DU_LIST.enqueue(new Bays("D" + to_string(i), DIAGNOSIS));
-		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
-		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
-		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
-		for (int i = 0; i < 4; i++) busyTime[i] = 0;   // was i = 1, which skipped WASHING (index 0)
-
-		totalSlots[DIAGNOSIS] = nDiag;                // each diagnosis bay holds 1 car
-		totalSlots[MECH] = nMech;
-		totalSlots[ELECTRICAL] = nElec;
-		totalSlots[WASHING] = nWash * washCap;      // a wash bay holds washCap cars at once
+	Center() {
+			for (int i = 0; i < 4; i++) busyTime[i] = 0;
 	}
 	static bool chance(int percent) { return rand() % 100 < percent; }
 	void PrintScreen(UI& ui, int timestep) {
@@ -72,9 +61,29 @@ public:
 			MECH_F_LIST, ELECTRIC_F_LIST, WASH_F_LIST,
 			INSERV_CARS, CNCL_LIST, FNSH_LIST);
 	}
-	void Update() {
-
-	}
+	void Update(UI& ui,
+		string in, string out) {
+		srand((unsigned)time(nullptr));
+		loadInput(in);
+		static int t = 1;
+		while (finishedCount + cancelledCount < totalCars) {
+			int onTime = moveArrived(t);
+			moveErlyToRedy(t, onTime);
+			moveLateToRedy(t);
+			handleCancel(t);
+			handleReschedule(t);
+			assignDiagBays(t);
+			checkFinishedDiag(t);
+			assignServiceBays(t);
+			checkFinishedServices(t);
+			if (ui.isInteractive()) PrintScreen(ui, t);
+			t++;
+		}
+		ui.resetRunToEnd();
+		if (ui.isInteractive()) PrintScreen(ui, t - 1);
+		writeOutput(out);
+}
+	
 	int moveArrived(int t) {
 		
 		Car* c;
@@ -111,10 +120,107 @@ public:
 		cancelledCount++;
 	}
 
+	void createBays(int nDiag = 3, int nMech = 4, int nElec = 4, int nWash = 2, int washCap = 3) {
+		for (int i = 1; i <= nDiag; i++) FREE_DU_LIST.enqueue(new Bays("D" + to_string(i), DIAGNOSIS));
+		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
+		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
+		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
+		for (int i = 0; i < 4; i++) busyTime[i] = 0;
+		totalSlots[DIAGNOSIS] = nDiag;                
+		totalSlots[MECH] = nMech;
+		totalSlots[ELECTRICAL] = nElec;
+		totalSlots[WASHING] = nWash * washCap;      
+	}
+	bool loadInput(string file) {
+		ifstream open;
+		open.open("Saves\\" + file + ".txt");
+		if (!open) { cout << "No File Loaded";  return false; }
+		int nD, nM, nE, nW, washCap;
+		int Pcncl, Presc;
+		int M;
+		int VT, CID, PT, DD;
+		open >> nD >> nM >> nE >> nW >> washCap;
+		createBays(nD, nM, nE, nW, washCap);
+		LATE_LIST.setPcncl(Pcncl);
+		ERLY_LIST.setPresc(Presc);
+		for (int i = 0; i < M; i++) {
+			open >> VT >> CID >> PT >> DD;
+			IDLE_LIST.enqueue(new Car("C"+CID, PT, VT, DD, nullptr, 0, SS, nullptr, nullptr, 0));
+		}
+		totalCars = M;
+		return true;
+	}
+	void assignDiagBays(int t) {
+		Car* c = nullptr;
+		Bays* b = nullptr;
+		if (!FREE_DU_LIST.isEmpty() && !REDY_LIST.isEmpty()) {
+			REDY_LIST.dequeue(c);
+			FREE_DU_LIST.dequeue(b);
+			DIAG_CARS.enqueue(c, -(t+c->getDiagnosisDuration()));
+			c->setFinishTime(c->getDiagnosisDuration());
+			c->setStatus(DIAG);
+			b->addCar();
+			c->setAB(b);
+			busyTime[DIAGNOSIS] += c->getDiagnosisDuration();
+		}
+	}
+
+	void generateServices(Car* c) {
+		int nServ = 1 + rand() % 3;
+		Service s[3];
+		for (int k = 0; k < nServ; k++)
+			s[k] = Service((Stype)(rand() % 3), 1 + rand() % 5);
+		c->setRequiredServices(s, nServ);                              
+		c->setSequenceType(rand() % 2 ? SS : FS);
+	}
+	void finishCar(Car* c, int t) {
+		c->setStatus(FNSH);
+		c->setFinishTime(t);
+		FNSH_LIST.push(c);
+		finishedCount++;
+	}
+	void releaseBay(Bays* b) {
+		bool wasFull = !b->isFree();
+		b->removeCar();
+		if (!wasFull) return;
+		switch (b->getType()) {
+		case MECH:       MECH_F_LIST.enqueue(b);     break;
+		case ELECTRICAL: ELECTRIC_F_LIST.enqueue(b); break;
+		case WASHING:    WASH_F_LIST.enqueue(b);     break;
+		default:         FREE_DU_LIST.enqueue(b);    break;
+		}
+	}
+	void checkFinishedDiag(int t) {
+		Car* c = nullptr; int p;
+		while (DIAG_CARS.peek(c, p) && c->getfinishTime() <= t) {
+			DIAG_CARS.dequeue(c, p);
+			releaseBay(c->getAB());
+			c->setAB(nullptr);
+			if (rand() % 100 < LATE_LIST.getPcncl()) { cancelCar(c, t); continue; }
+			generateServices(c);
+			moveToWaitList(c, t);
+		}
+	}
+	void checkFinishedServices(int t) {
+		Car* c = nullptr; int p;
+		while (INSERV_CARS.peek(c, p) && c->getfinishTime() <= t) {
+			INSERV_CARS.dequeue(c, p);
+			releaseBay(c->getAB());
+			c->setAB(nullptr);
+			if (c->getAB2() != nullptr) {          
+				releaseBay(c->getAB2());
+				c->setAB2(nullptr);
+			}
+			if (c->getNextService() >= c->getServiceCount())
+				finishCar(c, t);                    
+			else
+				moveToWaitList(c, t);              
+		}
+}
 	// Moves cars from ONE wait list into the bays of the matching unit.
 // Stops when the wait list is empty or no free bay is left, so there is
 // no random split and no limit of 6 cars per timestep.
-	void assignFormList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t) {
+	void assignFromList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t) {
 		Car* c = nullptr;
 		Bays* b = nullptr;
 		while (!waitList.isEmpty() && freeBays.peek(b)) { // peek: look at a free bay without removing it
@@ -347,23 +453,7 @@ public:
 		CNCL_LIST.push(c);
 		cancelledCount++;
 	}
-	void finishCar(Car* c, int t) {
-		c->setStatus(FNSH);
-		c->setFinishTime(t);
-		FNSH_LIST.push(c);
-		finishedCount++;
-	}
-	void releaseBay(Bays* b) {
-		bool wasFull = !b->isFree();
-		b->removeCar();
-		if (!wasFull) return;
-		switch (b->getType()) {
-		case MECH:       MECH_F_LIST.enqueue(b);     break;
-		case ELECTRICAL: ELECTRIC_F_LIST.enqueue(b); break;
-		case WASHING:    WASH_F_LIST.enqueue(b);     break;
-		default:         FREE_DU_LIST.enqueue(b);    break;
-		}
-	}
+	
 
 
 	void generateCars(int n) {

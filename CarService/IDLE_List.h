@@ -20,7 +20,7 @@ public:
             return;
         }
         Node<Car*>* current = frontPtr;
-        while (current ->getNext() != nullptr && current->getNext()->getItem()->getArrivalTime() > c->getArrivalTime()) {
+        while (current ->getNext() != nullptr && current->getNext()->getItem()->getArrivalTime() <= c->getArrivalTime()) {
             current = current->getNext();
         }
         newCar->setNext(current->getNext());

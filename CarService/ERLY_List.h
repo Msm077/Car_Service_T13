@@ -29,10 +29,10 @@ public:
 
 
     Car* RemoveRandomCar(int t) {   
-        int r = rand() % 101;
+        int r = rand() % 100;
         int c = counter();
         if (c == 0) return nullptr;
-        if (r > Presc) return nullptr;
+        if (r >= Presc) return nullptr;
         priNode<Car*>* current = head;
         int randCar = rand() % c+1;
         Car* carToBeRemoved = nullptr;
