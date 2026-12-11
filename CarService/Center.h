@@ -47,7 +47,6 @@ class Center
 	int fsCount = 0, ssCount = 0;       // number of FS / SS finished cars
 	int totalTime = 0;                  // total simulation time = highest FT
 
-	void assignFromList(Wait<Car*>& waitList, LinkedQueue<Bays*>& freeBays, Stype type, int t);
 
 public:
 	Center() {
@@ -141,11 +140,13 @@ public:
 		int VT, CID, PT, DD;
 		open >> nD >> nM >> nE >> nW >> washCap;
 		createBays(nD, nM, nE, nW, washCap);
+		open >> Pcncl >> Presc;
 		LATE_LIST.setPcncl(Pcncl);
 		ERLY_LIST.setPresc(Presc);
+		open >> M;
 		for (int i = 0; i < M; i++) {
 			open >> VT >> CID >> PT >> DD;
-			IDLE_LIST.enqueue(new Car("C"+CID, PT, VT, DD, nullptr, 0, SS, nullptr, nullptr, 0));
+			IDLE_LIST.enqueue(new Car("C"+to_string(CID), PT, VT, DD, nullptr, 0, SS, nullptr, nullptr, 0));
 		}
 		totalCars = M;
 		return true;
