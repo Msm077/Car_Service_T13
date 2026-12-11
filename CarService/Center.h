@@ -84,7 +84,7 @@ public:
 }
 	
 	int moveArrived(int t) {
-		
+		int arrived = 0;
 		Car* c;
 		while (IDLE_LIST.peek(c) && c->getArrivalTime() <= t) {
 			IDLE_LIST.dequeue(c);
@@ -101,9 +101,10 @@ public:
 				c->setStatus(REDY);
 				REDY_LIST.enqueue(c);
 				onTimeCount++;
+				arrived++;
 			}
 		}
-		return onTimeCount;
+		return arrived;
 	}
 
 	void handleCancel(int t) {
@@ -154,11 +155,11 @@ public:
 	void assignDiagBays(int t) {
 		Car* c = nullptr;
 		Bays* b = nullptr;
-		if (!FREE_DU_LIST.isEmpty() && !REDY_LIST.isEmpty()) {
+		while (!FREE_DU_LIST.isEmpty() && !REDY_LIST.isEmpty()) {
 			REDY_LIST.dequeue(c);
 			FREE_DU_LIST.dequeue(b);
 			DIAG_CARS.enqueue(c, -(t+c->getDiagnosisDuration()));
-			c->setFinishTime(c->getDiagnosisDuration());
+			c->setFinishTime(t + c->getDiagnosisDuration());
 			c->setStatus(DIAG);
 			b->addCar();
 			c->setAB(b);
@@ -375,7 +376,7 @@ public:
 		// akher 7aga 2 late cars bas fel timestep, we kol wa7da laazem testanna 3 on-time
 		// cars yedkhlo REDY ba3d ma hya dakhlet LATE
 		for (int moved = 0; moved < 2 && LATE_LIST.peek(c); moved++) {
-			if (onTimeCount - c->getOnTimeMark() < 3) break;   // el qaym FIFO, law awel wahda lessa ma gahetsh, elly waraha kaman mestanyin
+			if (onTimeCount - c->getOnTimeMark() < 3 && !(IDLE_LIST.isEmpty() && ERLY_LIST.isEmpty())) break;   // el qaym FIFO, law awel wahda lessa ma gahetsh, elly waraha kaman mestanyin
 			LATE_LIST.dequeue(c);
 			c->setStatus(REDY);
 			REDY_LIST.enqueue(c);
