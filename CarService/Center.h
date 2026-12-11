@@ -63,6 +63,51 @@ public:
 				INSERV_CARS, CNCL_LIST, FNSH_LIST);
 		}
 	}
+	void cancelCar(Car* c, int t) {
+		c->setStatus(CNCL);
+		c->setFinishTime(t);
+		CNCL_LIST.push(c);
+		cancelledCount++;
+	}
+
+	void createBays(int nDiag = 3, int nMech = 4, int nElec = 4, int nWash = 2, int washCap = 3) {
+		for (int i = 1; i <= nDiag; i++) FREE_DU_LIST.enqueue(new Bays("D" + to_string(i), DIAGNOSIS));
+		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
+		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
+		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
+		for (int i = 0; i < 4; i++) busyTime[i] = 0;
+		totalSlots[DIAGNOSIS] = nDiag;
+		totalSlots[MECH] = nMech;
+		totalSlots[ELECTRICAL] = nElec;
+		totalSlots[WASHING] = nWash * washCap;
+	}
+	void generateServices(Car* c) {
+		int nServ = 1 + rand() % 3;
+		Service s[3];
+		for (int k = 0; k < nServ; k++)
+			s[k] = Service((Stype)(rand() % 3), 1 + rand() % 5);
+		c->setRequiredServices(s, nServ);
+		c->setSequenceType(rand() % 2 ? SS : FS);
+	}
+	void finishCar(Car* c, int t) {
+		c->setStatus(FNSH);
+		c->setFinishTime(t);
+		FNSH_LIST.push(c);
+		finishedCount++;
+	}
+	void releaseBay(Bays* b) {
+		bool wasFull = !b->isFree();
+		b->removeCar();
+		if (!wasFull) return;
+		switch (b->getType()) {
+		case MECH:       MECH_F_LIST.enqueue(b);     break;
+		case ELECTRICAL: ELECTRIC_F_LIST.enqueue(b); break;
+		case WASHING:    WASH_F_LIST.enqueue(b);     break;
+		default:         FREE_DU_LIST.enqueue(b);    break;
+		}
+	}
+	// ======================== Msm (Mohammad) ========================
+
 	void Update(UI& ui,
 		string in, string out) {
 		srand((unsigned)time(nullptr));
@@ -85,7 +130,57 @@ public:
 		if (ui.isInteractive()) PrintScreen(ui, t - 1);
 		writeOutput(out);
 }
-	
+	bool loadInput(string file) {
+		ifstream open;
+		open.open("Inputs\\" + file + ".txt");
+		if (!open) { cout << "No File Loaded" << endl;  return false; }
+		int nD, nM, nE, nW, washCap;
+		int Pcncl, Presc;
+		int M;
+		int VT, CID, PT, DD;
+		open >> nD >> nM >> nE >> nW >> washCap;
+		createBays(nD, nM, nE, nW, washCap);
+		open >> Pcncl >> Presc;
+		LATE_LIST.setPcncl(Pcncl);
+		ERLY_LIST.setPresc(Presc);
+		open >> M;
+		for (int i = 0; i < M; i++) {
+			open >> VT >> CID >> PT >> DD;
+			IDLE_LIST.enqueue(new Car("C" + to_string(CID), PT, VT, DD, nullptr, 0, SS, nullptr, nullptr, 0));
+		}
+		totalCars = M;
+		return true;
+	}
+	void assignDiagBays(int t) {
+		Car* c = nullptr;
+		Bays* b = nullptr;
+		while (!FREE_DU_LIST.isEmpty() && !REDY_LIST.isEmpty()) {
+			REDY_LIST.dequeue(c);
+			FREE_DU_LIST.dequeue(b);
+			DIAG_CARS.enqueue(c, -(t + c->getDiagnosisDuration()));
+			c->setFinishTime(t + c->getDiagnosisDuration());
+			c->setStatus(DIAG);
+			b->addCar();
+			c->setAB(b);
+			busyTime[DIAGNOSIS] += c->getDiagnosisDuration();
+		}
+	}
+
+
+	void checkFinishedDiag(int t) {
+		Car* c = nullptr; int p;
+		while (DIAG_CARS.peek(c, p) && c->getfinishTime() <= t) {
+			DIAG_CARS.dequeue(c, p);
+			releaseBay(c->getAB());
+			c->setAB(nullptr);
+			if (rand() % 100 < LATE_LIST.getPcncl()) { cancelCar(c, t); continue; }
+			generateServices(c);
+			moveToWaitList(c, t);
+		}
+	}
+
+	// ======================== Haneen ========================
+
 	int moveArrived(int t) {
 		int arrived = 0;
 		Car* c;
@@ -115,95 +210,11 @@ public:
 		if (c != NULL)
 			cancelCar(c, t);
 	}
-
-	void cancelCar(Car* c, int t) {
-		c->setStatus(CNCL);
-		c->setFinishTime(t);     
-		CNCL_LIST.push(c);     
-		cancelledCount++;
-	}
-
-	void createBays(int nDiag = 3, int nMech = 4, int nElec = 4, int nWash = 2, int washCap = 3) {
-		for (int i = 1; i <= nDiag; i++) FREE_DU_LIST.enqueue(new Bays("D" + to_string(i), DIAGNOSIS));
-		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
-		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
-		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
-		for (int i = 0; i < 4; i++) busyTime[i] = 0;
-		totalSlots[DIAGNOSIS] = nDiag;                
-		totalSlots[MECH] = nMech;
-		totalSlots[ELECTRICAL] = nElec;
-		totalSlots[WASHING] = nWash * washCap;      
-	}
-	bool loadInput(string file) {
-		ifstream open;
-		open.open("Inputs\\" + file + ".txt");
-		if (!open) { cout << "No File Loaded" << endl;  return false; }
-		int nD, nM, nE, nW, washCap;
-		int Pcncl, Presc;
-		int M;
-		int VT, CID, PT, DD;
-		open >> nD >> nM >> nE >> nW >> washCap;
-		createBays(nD, nM, nE, nW, washCap);
-		open >> Pcncl >> Presc;
-		LATE_LIST.setPcncl(Pcncl);
-		ERLY_LIST.setPresc(Presc);
-		open >> M;
-		for (int i = 0; i < M; i++) {
-			open >> VT >> CID >> PT >> DD;
-			IDLE_LIST.enqueue(new Car("C"+to_string(CID), PT, VT, DD, nullptr, 0, SS, nullptr, nullptr, 0));
-		}
-		totalCars = M;
-		return true;
-	}
-	void assignDiagBays(int t) {
-		Car* c = nullptr;
-		Bays* b = nullptr;
-		while (!FREE_DU_LIST.isEmpty() && !REDY_LIST.isEmpty()) {
-			REDY_LIST.dequeue(c);
-			FREE_DU_LIST.dequeue(b);
-			DIAG_CARS.enqueue(c, -(t+c->getDiagnosisDuration()));
-			c->setFinishTime(t + c->getDiagnosisDuration());
-			c->setStatus(DIAG);
-			b->addCar();
-			c->setAB(b);
-			busyTime[DIAGNOSIS] += c->getDiagnosisDuration();
-		}
-	}
-
-	void generateServices(Car* c) {
-		int nServ = 1 + rand() % 3;
-		Service s[3];
-		for (int k = 0; k < nServ; k++)
-			s[k] = Service((Stype)(rand() % 3), 1 + rand() % 5);
-		c->setRequiredServices(s, nServ);                              
-		c->setSequenceType(rand() % 2 ? SS : FS);
-	}
-	void finishCar(Car* c, int t) {
-		c->setStatus(FNSH);
-		c->setFinishTime(t);
-		FNSH_LIST.push(c);
-		finishedCount++;
-	}
-	void releaseBay(Bays* b) {
-		bool wasFull = !b->isFree();
-		b->removeCar();
-		if (!wasFull) return;
-		switch (b->getType()) {
-		case MECH:       MECH_F_LIST.enqueue(b);     break;
-		case ELECTRICAL: ELECTRIC_F_LIST.enqueue(b); break;
-		case WASHING:    WASH_F_LIST.enqueue(b);     break;
-		default:         FREE_DU_LIST.enqueue(b);    break;
-		}
-	}
-	void checkFinishedDiag(int t) {
-		Car* c = nullptr; int p;
-		while (DIAG_CARS.peek(c, p) && c->getfinishTime() <= t) {
-			DIAG_CARS.dequeue(c, p);
-			releaseBay(c->getAB());
-			c->setAB(nullptr);
-			if (rand() % 100 < LATE_LIST.getPcncl()) { cancelCar(c, t); continue; }
-			generateServices(c);
-			moveToWaitList(c, t);
+	void handleReschedule(int t) {
+		Car* c = ERLY_LIST.RemoveRandomCar(t);
+		if (c != NULL) {
+			rescheduleCount++;
+			IDLE_LIST.insertCar(c);
 		}
 	}
 	void checkFinishedServices(int t) {
@@ -212,16 +223,19 @@ public:
 			INSERV_CARS.dequeue(c, p);
 			releaseBay(c->getAB());
 			c->setAB(nullptr);
-			if (c->getAB2() != nullptr) {          
+			if (c->getAB2() != nullptr) {
 				releaseBay(c->getAB2());
 				c->setAB2(nullptr);
 			}
 			if (c->getNextService() >= c->getServiceCount())
-				finishCar(c, t);                    
+				finishCar(c, t);
 			else
-				moveToWaitList(c, t);              
+				moveToWaitList(c, t);
 		}
-}
+	}
+
+	// ======================== Abdelrahman ========================
+
 	// Moves cars from ONE wait list into the bays of the matching unit.
 // Stops when the wait list is empty or no free bay is left, so there is
 // no random split and no limit of 6 cars per timestep.
@@ -340,16 +354,9 @@ public:
 		assignFromList(ELECTRIC_W_LIST, ELECTRIC_F_LIST, ELECTRICAL, t);
 		assignFromList(WASH_W_LIST, WASH_F_LIST, WASHING, t);
 	}
-	void handleReschedule(int t){
-		Car* c = ERLY_LIST.RemoveRandomCar(t);
-		if (c != NULL) {
-			rescheduleCount++;
-			IDLE_LIST.insertCar(c);
-		}
-	}
 
 
-	// ======================== Desouky (P2) ========================
+	// ======================== Desouky ========================
 
 	// Item 4: el 3arabeyat el ERLY betrooh REDY
 	void moveErlyToRedy(int t, int onTimeArrived) {
@@ -436,6 +443,9 @@ public:
 		while (WASH_F_LIST.dequeue(b)) delete b;
 		}
 };
+
+
+
 //////////////////////////////////////////////////////////////////////////////////////
 ////////////The Test we made in 1.2, I felt it is a shame to delete tbh///////////////
 //////////////////////////////////////////////////////////////////////////////////////
