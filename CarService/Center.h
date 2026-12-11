@@ -44,7 +44,7 @@ public:
 		for (int i = 1; i <= nMech; i++) MECH_F_LIST.enqueue(new Bays("MB" + to_string(i), MECH));
 		for (int i = 1; i <= nElec; i++) ELECTRIC_F_LIST.enqueue(new Bays("EB" + to_string(i), ELECTRICAL));
 		for (int i = 1; i <= nWash; i++) WASH_F_LIST.enqueue(new Bays("WB" + to_string(i), WASHING, washCap));
-		for (int i = 1; i < 4; i++) busyTime[i] = 0;
+		for (int i = 0; i < 4; i++) busyTime[i] = 0;
 	}
 	static bool chance(int percent) { return rand() % 100 < percent; }
 	void PrintScreen(UI& ui, int timestep) {
