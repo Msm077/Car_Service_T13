@@ -47,6 +47,7 @@ public:
     int getServiceCount() const { return serviceCount; }
     Service* getCurrentService() const { return currentService;}
     Bays* getAB2() const { return AssignedBay2; }
+    Service* getRequiredServices() const { return requiredServices; }
 
     int getTotalServiceTime() const {
         int sum = 0;

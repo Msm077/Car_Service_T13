@@ -237,6 +237,85 @@ public:
 	}
 
 
+	// ======================== Desouky (P2) ========================
+
+	// Item 4: el 3arabeyat el ERLY betrooh REDY
+	void moveErlyToRedy(int t, int onTimeArrived) {
+		Car* c = nullptr;
+		int p = 0;
+		// awel haga: ay 3arabeya ERlY we el PT bta3ha ga  tetnaqel REDY
+		while (ERLY_LIST.peek(c, p) && c->getAppointmentTime() <= t) {
+			ERLY_LIST.dequeue(c, p);
+			c->setStatus(REDY);
+			REDY_LIST.enqueue(c);
+			onTimeCount++;                       //  on-time, fa a3edha
+		}
+		// tany haga (el special case): law REDY fadya we mafish ay on-time car wasalet
+		// el timestep dih, ma3rafsh 7ad yedakhal, fa bageeb le7ad 3 3arabeyat ERLY
+		// el timestep dih, ma3rafsh 7ad yedakhal, fa bageeb le7ad 3 3arabeyat ERLY
+		// 7ata law el PT bta3hom lessa ma gash
+		if (REDY_LIST.isEmpty() && onTimeArrived == 0) {
+			for (int i = 0; i < 3 && ERLY_LIST.dequeue(c, p); i++) {
+				c->setStatus(REDY);
+				REDY_LIST.enqueue(c);
+			}
+		}
+	}
+
+	// Item 5: el 3arabeyat el met2akhra betrooh REDY
+	void moveLateToRedy(int t) {
+		Car* c = nullptr;
+		// akher 7aga 2 late cars bas fel timestep, we kol wa7da laazem testanna 3 on-time
+		// cars yedkhlo REDY ba3d ma hya dakhlet LATE
+		for (int moved = 0; moved < 2 && LATE_LIST.peek(c); moved++) {
+			if (onTimeCount - c->getOnTimeMark() < 3) break;   // el qaym FIFO, law awel wahda lessa ma gahetsh, elly waraha kaman mestanyin
+			LATE_LIST.dequeue(c);
+			c->setStatus(REDY);
+			REDY_LIST.enqueue(c);
+		}
+	}
+
+	// Item 10: ba5tar el service elly gaya lel 3arabeya we adeeha dor fel wait list el sah
+	void moveToWaitList(Car* c, int t) {
+		Service* s = c->getRequiredServices();
+		int next = c->getNextService();
+		int count = c->getServiceCount();
+		if (s == nullptr || next >= count) return;           // mafish services tanya, safety check bas
+
+		if (c->getSequenceType() == FS) {
+			// FS: mel services el baqya, ba5od elly el wait list bta3ha a2al wa2t 
+			int best = next;
+			int bestTotal = waitListOf(s[next].getType())->GetTotalServiceTime();
+			for (int i = next + 1; i < count; i++) {
+				int total = waitListOf(s[i].getType())->GetTotalServiceTime();
+				if (total < bestTotal) {               // '<' mesh '<=' 3ashan law etnein mot3adlin yefdal el awel
+					bestTotal = total;
+					best = i;
+				}
+			}
+			if (best != next) {                        // b-swap elly ekhtartaha le makan nextService
+				Service tmp = s[next];
+				s[next] = s[best];
+				s[best] = tmp;
+			}
+		}
+		// SS: mafish ekhtiyar, bamshy zay tartib el file we khalas, s[next]
+
+		c->setCurrentService(&s[next]);                  // el pointer da gowa requiredServices nafsaha, mat3mal delete leh abadan
+		c->setNextService(next + 1);
+		c->setStatus(WAIT);
+		waitListOf(s[next].getType())->enqueue(c);
+	}
+
+	// helper sghayar lel moveToWaitList: el wait list bta3et el service di meen
+	Wait<Car*>* waitListOf(Stype type) {
+		switch (type) {
+		case MECH:       return &MECH_W_LIST;
+		case ELECTRICAL: return &ELECTRIC_W_LIST;
+		default:         return &WASH_W_LIST;
+		}
+	}
+
 	~Center() {
 		Bays* b;
 		while (FREE_DU_LIST.dequeue(b)) delete b;
