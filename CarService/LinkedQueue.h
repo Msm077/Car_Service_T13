@@ -165,44 +165,21 @@ bool LinkedQueue<T>:: peek(T& frntEntry) const
 	return true;
 
 }
-///////////////////////////////////////////////////////////////////////////////////
-/*
-Function: destructor
-removes all nodes from the queue by dequeuing them
-*/
+
 template <typename T>
 LinkedQueue<T>::~LinkedQueue()
 {
-	//Note that the cout statements here is just for learning purpose
-	//They should be normally removed from the destructor
-	cout<<"\nStarting LinkedQueue destructor...";
-	cout<<"\nFreeing all nodes in the queue...";
-
-	//Free all nodes in the queue
 	T temp;
 	while(dequeue(temp));
-	
-	cout<<"\n Is LinkedQueue Empty now?? ==> "<<boolalpha<<isEmpty();
-	cout<<"\nEnding LinkedQueue destructor..."<<endl;
 }
-/////////////////////////////////////////////////////////////////////////////////////////
-/*
-Function: Copy constructor
-To avoid shallow copy, 
-copy constructor is provided
-
-Input: LinkedQueue<T>: The Queue to be copied
-Output: none
-*/
-
 template <typename T>
 LinkedQueue<T>::LinkedQueue(const LinkedQueue<T> & LQ)
 {	
 	frontPtr = backPtr = nullptr;
-	Node<T>* NodePtr = LQ.frontPtr;	//start at the front node in LQ
+	Node<T>* NodePtr = LQ.frontPtr;	
 	while (NodePtr)
 	{
-		enqueue(NodePtr->getItem());	//get data of each node and enqueue it in this queue 
+		enqueue(NodePtr->getItem());	
 		NodePtr = NodePtr->getNext();
 	}	
 }

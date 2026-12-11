@@ -35,6 +35,7 @@ class Center
 	priQueue<Car*> INSERV_CARS;
 	ArrayStack<Car*> CNCL_LIST;
 	ArrayStack<Car*> FNSH_LIST;
+	bool loaded = false;
 	int busyTime[4];
 	int totalCars = 0;
 	int finishedCount = 0;
@@ -54,16 +55,18 @@ public:
 	}
 	static bool chance(int percent) { return rand() % 100 < percent; }
 	void PrintScreen(UI& ui, int timestep) {
-		ui.printTimestep(timestep, IDLE_LIST, ERLY_LIST, LATE_LIST, REDY_LIST,
-			FREE_DU_LIST, DIAG_CARS,
-			MECH_W_LIST, ELECTRIC_W_LIST, WASH_W_LIST,
-			MECH_F_LIST, ELECTRIC_F_LIST, WASH_F_LIST,
-			INSERV_CARS, CNCL_LIST, FNSH_LIST);
+		if (loaded) {
+			ui.printTimestep(timestep, IDLE_LIST, ERLY_LIST, LATE_LIST, REDY_LIST,
+				FREE_DU_LIST, DIAG_CARS,
+				MECH_W_LIST, ELECTRIC_W_LIST, WASH_W_LIST,
+				MECH_F_LIST, ELECTRIC_F_LIST, WASH_F_LIST,
+				INSERV_CARS, CNCL_LIST, FNSH_LIST);
+		}
 	}
 	void Update(UI& ui,
 		string in, string out) {
 		srand((unsigned)time(nullptr));
-		loadInput(in);
+		loaded = loadInput(in);
 		static int t = 1;
 		while (finishedCount + cancelledCount < totalCars) {
 			int onTime = moveArrived(t);
@@ -133,8 +136,8 @@ public:
 	}
 	bool loadInput(string file) {
 		ifstream open;
-		open.open("Saves\\" + file + ".txt");
-		if (!open) { cout << "No File Loaded";  return false; }
+		open.open("Inputs\\" + file + ".txt");
+		if (!open) { cout << "No File Loaded" << endl;  return false; }
 		int nD, nM, nE, nW, washCap;
 		int Pcncl, Presc;
 		int M;
@@ -243,7 +246,8 @@ public:
 // Format of each line: FT CID PT VT TW TS State
 // It empties FNSH_LIST and CNCL_LIST and deletes the cars, so call it once, after the last PrintScreen.
 	void writeOutput(const string& file) {
-		ofstream out(file);                                          // open (create) the output file
+		if (!loaded) { return; }
+		ofstream out("Outputs/"+file+".txt");                                          // open (create) the output file
 		if (!out) { cout << "Cannot open output file\n"; return; }   // stop if the file can't be created
 
 		priQueue<Car*> sorted;                                       // used only to sort the cars by finish time
